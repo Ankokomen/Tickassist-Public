@@ -23,9 +23,22 @@ export function formatPhone(value) {
   return `+${cc} ${local(d.slice(d.length - 10))}`;
 }
 
+// Drop a device type at the start or a serial at the end of the problem text
+// (e.g. an imported note or AI output that already reads "Viso - ... - 1726073"),
+// so the title does not repeat them.
+function problemForTitle(problem, device, serial) {
+  let p = problem.trim();
+  const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (device) p = p.replace(new RegExp(`^${esc(device)}\\s*-\\s*`, "i"), "");
+  if (serial) p = p.replace(new RegExp(`\\s*-\\s*${esc(serial)}$`, "i"), "");
+  return p.trim();
+}
+
 export function autoGenerateTitle() {
-  const parts = [getVal("deviceType"), getVal("problem"), getVal("serialNumber")]
-    .filter(Boolean);
+  const device = getVal("deviceType");
+  const serial = getVal("serialNumber");
+  const problem = problemForTitle(getVal("problem"), device, serial);
+  const parts = [device, problem, serial].filter(Boolean);
   $("caseTitle").value = parts.join(" - ");
   update();
 }
@@ -119,6 +132,9 @@ export function update() {
 
   const nextSteps = $("nextSteps").value;
   toggle("nextSteps-block", !hasVal(nextSteps)); $("disp-nextSteps").textContent = nextSteps;
+
+  const additionalInfo = $("additionalInfo").value;
+  toggle("additionalInfo-block", !hasVal(additionalInfo)); $("disp-additionalInfo").textContent = additionalInfo;
 
   $("disp-res-status").textContent = normalizeResolutionStatus($("resStatus").value);
 

@@ -73,6 +73,7 @@ export function buildNote() {
   if (getVal("problem")) blocks.push(`ISSUE:\n${getVal("problem")}`);
   if (getVal("workflow")) blocks.push(`TROUBLESHOOTING:\n${getVal("workflow")}`);
   if (getVal("nextSteps")) blocks.push(`NEXT STEPS:\n${getVal("nextSteps")}`);
+  if (getVal("additionalInfo")) blocks.push(`ADDITIONAL INFORMATION:\n${getVal("additionalInfo")}`);
 
   const outcome = getVal("outcome");
   if (outcome) {

@@ -89,6 +89,8 @@ export async function aiPolish() {
       status: normalizeResolutionStatus($("resStatus").value),
       outcome: getVal("outcome"),
       errors: getVal("errorInfo"),
+      parts: getVal("partRec"),
+      additional_info: getVal("additionalInfo"),
       device: getVal("deviceType"),
       serial: getVal("serialNumber"),
       contact: getVal("contact"),

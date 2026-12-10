@@ -6,7 +6,7 @@ TICKET_FIELDS = [
     "dealer_name", "os_name", "os_version", "os_version2", "device_type", "serial_number",
     "device_firmware", "device_tool_version", "didapi", "romexis",
     "imaging_package", "reco_os", "reco_pc", "reco_firmware", "error_info",
-    "part_rec", "problem", "workflow", "next_steps", "res_status", "outcome",
+    "part_rec", "problem", "workflow", "next_steps", "additional_info", "res_status", "outcome",
     "note_text",
 ]
 

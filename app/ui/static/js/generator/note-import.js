@@ -21,7 +21,7 @@ const IMPORT_FIELD_IDS = [
   "dealerName", "osVersion", "osVersion2", "deviceType", "serialNumber", "deviceFirmware",
   "deviceToolVersion", "didapi", "romexis", "imagingPackage", "recoOs", "recoPc",
   "recoFirmware", "errorInfo", "partRec", "problem", "workflow",
-  "nextSteps", "resStatus", "outcome",
+  "nextSteps", "additionalInfo", "resStatus", "outcome",
 ];
 // The case number heads the note, but not always as our own "SERVICE NOTE:"
 // line: a note that comes back from D365 (or off the preview panel) can carry
@@ -64,7 +64,7 @@ const INLINE_LABELS =
   "RESOLUTION STATUS";
 const BLOCK_LABELS =
   "ENVIRONMENT|ERROR/LOG INFO|PART RECOMMENDATION|ISSUE|TROUBLESHOOTING|" +
-  "NEXT STEPS|RESOLUTION";
+  "NEXT STEPS|ADDITIONAL INFORMATION|RESOLUTION";
 const ENV_LABELS = "Device Type|Device Firmware|Device Tool|OS|DIDAPI|Romexis|" +
   "Imaging Package|Reco System OS|Reco PC|Reco Firmware|Unit Serial";
 
@@ -93,6 +93,7 @@ const MULTILINE_HEADERS = {
   "ISSUE": "problem",
   "TROUBLESHOOTING": "workflow",
   "NEXT STEPS": "nextSteps",
+  "ADDITIONAL INFORMATION": "additionalInfo",
   "RESOLUTION": "outcome",
 };
 

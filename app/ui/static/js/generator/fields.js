@@ -59,7 +59,7 @@ export const FIELD_MAP = {
   imaging_package: "imagingPackage", reco_os: "recoOs", reco_pc: "recoPc",
   reco_firmware: "recoFirmware",
   error_info: "errorInfo", part_rec: "partRec", problem: "problem",
-  workflow: "workflow", next_steps: "nextSteps", res_status: "resStatus",
+  workflow: "workflow", next_steps: "nextSteps", additional_info: "additionalInfo", res_status: "resStatus",
   outcome: "outcome",
 };
 

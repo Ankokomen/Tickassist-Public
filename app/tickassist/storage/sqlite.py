@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     problem             TEXT,
     workflow            TEXT,
     next_steps          TEXT,
+    additional_info     TEXT,
     res_status          TEXT,
     outcome             TEXT,
     note_text           TEXT,
@@ -65,6 +66,7 @@ COLUMN_UPGRADES = {
     "tickets": {
         "next_steps": "TEXT", "device_firmware": "TEXT", "device_tool_version": "TEXT",
         "reco_firmware": "TEXT", "call_type": "TEXT", "reco_os": "TEXT", "os_version2": "TEXT",
+        "additional_info": "TEXT",
     },
     "photos": {"d365_sent_at": "TEXT"},
 }

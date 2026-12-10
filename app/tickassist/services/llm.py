@@ -31,12 +31,12 @@ CRITICAL CONSTRAINTS:
 # Always added after the editable instructions: the answer format the program
 # reads. Not editable, so a changed prompt can never break the parsing.
 JSON_CONTRACT = """Respond ONLY with a JSON object using these exact keys:
-- "title": Clean title following "Device Type - Problem - Serial".
-- "problem": Cleaned up, professionalized statement of the issue.
+- "problem": Cleaned up, professionalized statement of the issue only. Do not add the device type, serial number or any other detail that is not in the technician's problem text.
 - "contact": Standardized contact name (properly capitalized).
 - "workflow": Bullet points, each strictly on its own separate line.
 - "next_steps": Cleaned-up upcoming actions as bullet points on separate lines, or an empty string if none.
-- "resolution": The single resolution sentence, written as the instructions above describe.
+- "resolution": The resolution, written as the instructions above describe.
+The input's "additional_info" holds side notes that are neither troubleshooting steps nor next steps. Use it only as background; never copy it into "workflow" or "next_steps".
 """
 
 
@@ -83,6 +83,8 @@ def _user_payload(data, extra=None):
         "status": data.get("status", ""),
         "outcome": data.get("outcome", ""),
         "errors": data.get("errors", ""),
+        "part_recommendation": data.get("parts", ""),
+        "additional_info": data.get("additional_info", ""),
         "device": data.get("device", ""),
         "serial": data.get("serial", ""),
         "contact": data.get("contact", ""),
@@ -181,7 +183,7 @@ def polish(data, settings):
     return cleaned
 
 
-FIELD_KEYS = ("title", "problem", "contact", "workflow", "next_steps", "resolution")
+FIELD_KEYS = ("problem", "contact", "workflow", "next_steps", "resolution")
 
 
 def _text(value):
