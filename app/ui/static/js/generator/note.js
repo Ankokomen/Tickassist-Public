@@ -110,9 +110,17 @@ function normalizeBullets(text) {
   if (!text || !text.trim()) return "";
   let s = text.replace(/\r\n?/g, "\n").trim();
   if (!s.includes("*")) return s;          // plain prose - leave it be
+  // "*word*" / "**word**" inside a sentence is emphasis, not two bullets:
+  // set those aside so only real bullet markers are split on.
+  const kept = [];
+  s = s.replace(EMPHASIS_RE, (m) => { kept.push(m); return `\u0000${kept.length - 1}\u0000`; });
   s = s.replace(/\s*\*+\s*/g, "\n* ");      // each bullet -> newline + "* "
-  return s.replace(/\n{2,}/g, "\n").replace(/^\n+|\n+$/g, "");
+  s = s.replace(/\n{2,}/g, "\n").replace(/^\n+|\n+$/g, "");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)]);
 }
+// An opening * (or **) right before a word and a matching closing one right
+// after a word, on one line. A bullet marker is always followed by a space.
+const EMPHASIS_RE = /(\*{1,2})([^\s*](?:[^*\n]*[^\s*])?)\1(?!\*)/g;
 
 // Reflow a textarea's bullets in place (no-op when nothing changes).
 export function normalizeBulletField(id) {

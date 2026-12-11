@@ -120,6 +120,11 @@ def _short(text, limit=300):
     return text[:limit]
 
 
+# An opening * (or **) right before a word and a matching closing one right
+# after a word, on one line. A bullet marker is always followed by a space.
+_EMPHASIS_RE = re.compile(r"(\*{1,2})([^\s*](?:[^*\n]*[^\s*])?)\1(?!\*)")
+
+
 def _normalize_bullets(text):
     """Force every "* " bullet onto its own line.
 
@@ -133,8 +138,18 @@ def _normalize_bullets(text):
     s = text.replace("\r\n", "\n").replace("\r", "\n").strip()
     if "*" not in s:
         return s  # plain prose / a single unmarked line - leave it be
+    # "*word*" / "**word**" inside a sentence is emphasis, not two bullets:
+    # set those aside so only real bullet markers are split on.
+    kept = []
+
+    def _keep(m):
+        kept.append(m.group(0))
+        return "\x00%d\x00" % (len(kept) - 1)
+
+    s = _EMPHASIS_RE.sub(_keep, s)
     s = re.sub(r"\s*\*+\s*", "\n* ", s)      # each bullet -> newline + "* "
     s = re.sub(r"\n{2,}", "\n", s).strip("\n")
+    s = re.sub(r"\x00(\d+)\x00", lambda m: kept[int(m.group(1))], s)
     return s
 
 
