@@ -56,11 +56,22 @@ const LISTED_LABEL = { deviceType: "Device Type", recoPc: "Reco Unit", osVersion
   deviceFirmware: "Device Firmware", deviceToolVersion: "Device Tool", didapi: "DIDAPI",
   romexis: "Romexis", imagingPackage: "Imaging Package", recoOs: "Reco OS", recoFirmware: "Reco Firmware" };
 let loadedListed = {};          // field id -> value it had when a saved note was opened
+// The Device Type of a second, third... device is a row made as it is needed
+// (generator/devices.js). Those boxes are on the Device Types list too.
+const rowCombos = {};           // field id -> its dropdown
+function listedFields() {
+  const rows = [...document.querySelectorAll(".extra-device:not(.hidden) input[data-listed]")]
+    .map((el) => [el.dataset.listed, el.id]);
+  return [...LISTED_FIELDS, ...rows];
+}
+function listedLabel(id) {
+  return LISTED_LABEL[id] || ($(id) && $(id).getAttribute("aria-label")) || id;
+}
 
 // A saved note was opened: the values it already holds are not re-checked unless changed.
 export function rememberListedValues() {
   loadedListed = {};
-  LISTED_FIELDS.forEach(([, id]) => {
+  listedFields().forEach(([, id]) => {
     loadedListed[id] = getVal(id).toLowerCase();
     if ($(id)) $(id).classList.remove("list-invalid");
   });
@@ -69,7 +80,7 @@ export function rememberListedValues() {
 export function forgetListedValues() { loadedListed = {}; }
 const sheetVerdict = {};        // "list|value" -> { ok, at }
 
-function listedKey(id) { const f = LISTED_FIELDS.find((x) => x[1] === id); return f && f[0]; }
+function listedKey(id) { const f = listedFields().find((x) => x[1] === id); return f && f[0]; }
 
 function relatedListItems(key, typed) {
   const t = typed.trim().toLowerCase();
@@ -115,7 +126,7 @@ async function checkListed(id, announce) {
   el.classList.add("list-invalid");
   if (announce) {
     const names = relatedListItems(key, typed);
-    const combo = id === "osVersion2" ? LISTS.os_versions.combo2 : LISTS[key].combo;
+    const combo = rowCombos[id] || (id === "osVersion2" ? LISTS.os_versions.combo2 : LISTS[key].combo);
     if (combo) combo.suggest(names, names.length ? "Not on the list - pick one of these:" : "Not on the list");
   }
   return "invalid";
@@ -123,13 +134,13 @@ async function checkListed(id, announce) {
 
 export async function unlistedFields() {
   const bad = [];
-  for (const [, id] of LISTED_FIELDS) if (await checkListed(id, false) === "invalid") bad.push(id);
+  for (const [, id] of listedFields()) if (await checkListed(id, false) === "invalid") bad.push(id);
   return bad;
 }
 
 export function reportUnlisted(bad) {
   revealFields(bad);
-  showToast("Pick from the list: " + bad.map((id) => `${LISTED_LABEL[id] || id} "${getVal(id)}"`).join(", ") +
+  showToast("Pick from the list: " + bad.map((id) => `${listedLabel(id)} "${getVal(id)}"`).join(", ") +
             " (Shift+click Save to save it anyway)", "red");
   const first = $(bad[0]);
   if (first) {
@@ -139,13 +150,18 @@ export function reportUnlisted(bad) {
   }
 }
 
+// Check a listed field as it is typed in and left. `combo` is given for a
+// field that is not one of the fixed ones above: where its suggestions show.
+export function watchListedField(id, combo) {
+  const el = $(id);
+  if (!el) return;
+  if (combo) rowCombos[id] = combo;
+  el.addEventListener("input", () => el.classList.remove("list-invalid"));
+  el.addEventListener("change", () => checkListed(id, true));
+}
+
 export function initListedFields() {
-  LISTED_FIELDS.forEach(([, id]) => {
-    const el = $(id);
-    if (!el) return;
-    el.addEventListener("input", () => el.classList.remove("list-invalid"));
-    el.addEventListener("change", () => checkListed(id, true));
-  });
+  LISTED_FIELDS.forEach(([, id]) => watchListedField(id));
 }
 
 export function loadAllLists() { Object.keys(LISTS).forEach(loadList); }

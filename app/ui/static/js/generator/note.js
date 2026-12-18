@@ -6,6 +6,7 @@ import { noteHtmlWithPhotos } from "../core/image.js";
 import { showToast } from "../core/ui.js";
 import { featureOn } from "../features.js";
 import { callType } from "./calltype.js";
+import { extraDevices } from "./devices.js";
 import { getOsLabel, normalizeResolutionStatus, osLine } from "./fields.js";
 import { photos } from "../photos.js";
 
@@ -66,6 +67,11 @@ export function buildNote() {
   if (getVal("recoPc")) envLines.push(`- Reco PC: ${getVal("recoPc")}`);
   if (getVal("recoFirmware")) envLines.push(`- Reco Firmware: ${getVal("recoFirmware")}`);
   if (getVal("serialNumber")) envLines.push(`- Unit Serial: ${getVal("serialNumber")}`);
+  // Further devices follow, numbered from 2; a serial only when one was given.
+  extraDevices().forEach((d, i) => {
+    if (d.type) envLines.push(`- Device Type ${i + 2}: ${d.type}`);
+    if (d.serial) envLines.push(`- Unit Serial ${i + 2}: ${d.serial}`);
+  });
   if (envLines.length) blocks.push("ENVIRONMENT:\n" + envLines.join("\n"));
 
   if (getVal("errorInfo")) blocks.push(`ERROR/LOG INFO:\n${getVal("errorInfo")}`);

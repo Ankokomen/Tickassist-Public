@@ -53,7 +53,7 @@ export const FIELD_MAP = {
   case_number: "caseNumber", case_title: "caseTitle", contact: "contact",
   contact_type: "contactType", phone: "phone", dealer_name: "dealerName",
   os_version: "osVersion", os_version2: "osVersion2", device_type: "deviceType",
-  serial_number: "serialNumber", device_firmware: "deviceFirmware",
+  serial_number: "serialNumber", extra_devices: "extraDevices", device_firmware: "deviceFirmware",
   device_tool_version: "deviceToolVersion",
   didapi: "didapi", romexis: "romexis",
   imaging_package: "imagingPackage", reco_os: "recoOs", reco_pc: "recoPc",

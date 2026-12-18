@@ -323,6 +323,11 @@
                   </div>
                   <input class="input small" type="text" id="serialNumber" placeholder="Unit Serial #">
                 </div>
+                <!-- A row for each further device on the call: one appears
+                     once the device type before it is filled in. The hidden
+                     field holds what the rows say, and is what gets saved. -->
+                <div id="extra-devices"></div>
+                <input type="hidden" id="extraDevices">
                 <div class="row-2">
                   <div class="combo" id="deviceFirmware-combo">
                     <input class="input small" type="text" id="deviceFirmware" placeholder="Device Firmware"
@@ -502,6 +507,7 @@
 
               <div id="env-block" class="block env hidden">
                 <p id="disp-deviceType-row" class="hidden"><strong>Device:</strong> <span id="disp-deviceType"></span></p>
+                <div id="disp-extraDevices"></div>
                 <p id="disp-os-row" class="hidden"><strong>OS:</strong> <span id="disp-osVersion"></span></p>
                 <p id="disp-devicefw-row" class="hidden"><strong>Device FW:</strong> <span id="disp-deviceFirmware"></span> | <strong>Device Tool:</strong> <span id="disp-deviceToolVersion"></span></p>
                 <p id="disp-versions-row" class="hidden"><strong>DIDAPI:</strong> <span id="disp-didapi"></span> | <strong>Romexis:</strong> <span id="disp-romexis"></span></p>

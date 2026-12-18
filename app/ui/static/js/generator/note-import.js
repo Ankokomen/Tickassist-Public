@@ -3,6 +3,7 @@
 import { $ } from "../core/dom.js";
 import { showToast } from "../core/ui.js";
 import { CALL_TYPES, canonicalCallType, setCallType } from "./calltype.js";
+import { parseDevices } from "./devices.js";
 import { saveFormState } from "./draft.js";
 import { revealEnvIfFilled } from "./env-section.js";
 import { normalizeResolutionStatus, setOs } from "./fields.js";
@@ -18,7 +19,7 @@ import { resetSheetState, sheetLookup } from "../integrations/sheets.js";
 const OS_NAMES = ["Windows Server", "Windows", "macOS"]; // longest-match first
 const IMPORT_FIELD_IDS = [
   "caseNumber", "caseTitle", "dateTime", "contact", "contactType", "phone",
-  "dealerName", "osVersion", "osVersion2", "deviceType", "serialNumber", "deviceFirmware",
+  "dealerName", "osVersion", "osVersion2", "deviceType", "serialNumber", "extraDevices", "deviceFirmware",
   "deviceToolVersion", "didapi", "romexis", "imagingPackage", "recoOs", "recoPc",
   "recoFirmware", "errorInfo", "partRec", "problem", "workflow",
   "nextSteps", "additionalInfo", "resStatus", "outcome",
@@ -65,8 +66,8 @@ const INLINE_LABELS =
 const BLOCK_LABELS =
   "ENVIRONMENT|ERROR/LOG INFO|PART RECOMMENDATION|ISSUE|TROUBLESHOOTING|" +
   "NEXT STEPS|ADDITIONAL INFORMATION|RESOLUTION";
-const ENV_LABELS = "Device Type|Device Firmware|Device Tool|OS|DIDAPI|Romexis|" +
-  "Imaging Package|Reco System OS|Reco PC|Reco Firmware|Unit Serial";
+const ENV_LABELS = "Device Type(?: \\d+)?|Device Firmware|Device Tool|OS|DIDAPI|Romexis|" +
+  "Imaging Package|Reco System OS|Reco PC|Reco Firmware|Unit Serial(?: \\d+)?";
 
 function repairLostLineBreaks(text) {
   // Note the excluded "-": the neighbour must be real text, or every divider
@@ -130,6 +131,12 @@ function parseOsLine(s, out) {
   out.osVersion = s; // unknown OS name: keep the version, leave the radio default
 }
 
+// "- Device Type 3: ..." / "- Unit Serial 3: ..." belong to the same device.
+function noteDevice(out, number) {
+  out.devices = out.devices || {};
+  return (out.devices[number] = out.devices[number] || { type: "", serial: "" });
+}
+
 function parseNoteBlock(block, out) {
   const lines = block.split(/\n/);
   for (let i = 0; i < lines.length; i++) {
@@ -146,6 +153,8 @@ function parseNoteBlock(block, out) {
     else if ((m = line.match(/^PHONE:\s*(.*)$/i))) out.phone = m[1].trim();
     else if ((m = line.match(/^DEALER:\s*(.*)$/i))) out.dealerName = m[1].trim();
     else if ((m = line.match(/^-\s*Device Type:\s*(.*)$/i))) out.deviceType = m[1].trim();
+    else if ((m = line.match(/^-\s*Device Type (\d+):\s*(.*)$/i))) noteDevice(out, m[1]).type = m[2].trim();
+    else if ((m = line.match(/^-\s*Unit Serial (\d+):\s*(.*)$/i))) noteDevice(out, m[1]).serial = m[2].trim();
     else if ((m = line.match(/^-\s*Device Firmware:\s*(.*)$/i))) out.deviceFirmware = m[1].trim();
     else if ((m = line.match(/^-\s*Device Tool(?:\s*Ver(?:sion)?)?:\s*(.*)$/i))) out.deviceToolVersion = m[1].trim();
     else if ((m = line.match(/^-\s*OS:\s*(.*)$/i))) parseOsLine(m[1].trim(), out);
@@ -176,6 +185,12 @@ function parseNote(text) {
   t = repairLostLineBreaks(t);
   t = t.replace(/\n_{5,}\s*$/, ""); // drop the trailing underscore signature line
   t.split(/\n-{5,}\n/).forEach((block) => parseNoteBlock(block, out));
+  // The second device onwards, in the order the note numbered them.
+  if (out.devices) {
+    const list = parseDevices(JSON.stringify(
+      Object.keys(out.devices).sort((a, b) => a - b).map((n) => out.devices[n])));
+    out.extraDevices = list.length ? JSON.stringify(list) : "";
+  }
   // Some copies carry the case number unlabeled on the very first line - take
   // it from there when no header claimed one.
   if (out.caseNumber === undefined) {

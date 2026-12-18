@@ -4,11 +4,16 @@
 TICKET_FIELDS = [
     "case_number", "case_title", "call_type", "contact", "contact_type", "phone",
     "dealer_name", "os_name", "os_version", "os_version2", "device_type", "serial_number",
+    "extra_devices",
     "device_firmware", "device_tool_version", "didapi", "romexis",
     "imaging_package", "reco_os", "reco_pc", "reco_firmware", "error_info",
     "part_rec", "problem", "workflow", "next_steps", "additional_info", "res_status", "outcome",
     "note_text",
 ]
+
+# extra_devices holds the second device of a call onwards, as the page wrote
+# it: JSON, [{"type": "Viso", "serial": "123"}, ...], or nothing. The first
+# device stays in device_type and serial_number, where it always was.
 
 # The two rotations a note can come from. The generator carries a standing
 # toggle rather than a per-note dropdown: a tech is on one rotation all day.

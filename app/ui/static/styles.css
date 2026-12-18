@@ -553,6 +553,9 @@ html[data-theme="light"] .fi-timer {
 
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+/* The rows of the second device onwards sit among the System Environment
+   rows as if they were written there. */
+#extra-devices, #disp-extraDevices { display: contents; }
 
 /* ---- Form controls ------------------------------------------------------ */
 .label {

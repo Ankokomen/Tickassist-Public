@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     os_version2         TEXT,
     device_type         TEXT,
     serial_number       TEXT,
+    extra_devices       TEXT,
     device_firmware     TEXT,
     device_tool_version TEXT,
     didapi              TEXT,
@@ -66,7 +67,7 @@ COLUMN_UPGRADES = {
     "tickets": {
         "next_steps": "TEXT", "device_firmware": "TEXT", "device_tool_version": "TEXT",
         "reco_firmware": "TEXT", "call_type": "TEXT", "reco_os": "TEXT", "os_version2": "TEXT",
-        "additional_info": "TEXT",
+        "additional_info": "TEXT", "extra_devices": "TEXT",
     },
     "photos": {"d365_sent_at": "TEXT"},
 }

@@ -1,7 +1,8 @@
 /* ---- generator: live preview -------------------------------------------- */
 
-import { $, getVal, hasVal, toggle } from "../core/dom.js";
+import { $, escapeHtml, getVal, hasVal, toggle } from "../core/dom.js";
 import { callType } from "./calltype.js";
+import { extraDevices, syncExtraDevices } from "./devices.js";
 import { scheduleFormSave } from "./draft.js";
 import { renderEnvSummary } from "./env-section.js";
 import { renderFiSteps } from "./fi-steps.js";
@@ -46,6 +47,7 @@ export function autoGenerateTitle() {
 export function update() {
   const type = $("contactType").value;
   toggle("dealerContainer", type !== "Dealer");
+  syncExtraDevices();
   applyRequiredMarks();
   applySheetCheck();
   renderFiSteps();
@@ -93,6 +95,13 @@ export function update() {
 
   if (hasVal(deviceType)) { toggle("disp-deviceType-row", false); $("disp-deviceType").textContent = deviceType; hasEnv = true; }
   else toggle("disp-deviceType-row", true);
+
+  // The second device onwards, each with its serial when there is one.
+  const more = extraDevices();
+  $("disp-extraDevices").innerHTML = more.map((d, i) =>
+    `<p><strong>Device ${i + 2}:</strong> ${escapeHtml(d.type || "N/A")}` +
+    (d.serial ? ` | <strong>Serial:</strong> ${escapeHtml(d.serial)}` : "") + "</p>").join("");
+  if (more.length) hasEnv = true;
 
   if (hasVal(osVer) || os) { toggle("disp-os-row", false); $("disp-osVersion").textContent = osLine(); hasEnv = true; }
   else toggle("disp-os-row", true);

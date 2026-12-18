@@ -5,6 +5,7 @@ import { humanAge } from "../core/format.js";
 import { KEYS, store } from "../core/storage.js";
 import { showToast } from "../core/ui.js";
 import { callType, setCallType } from "./calltype.js";
+import { syncExtraDevices } from "./devices.js";
 import { editing, setEditing } from "./edit-session.js";
 import { fiTimerArmed, fiTimerStart, restoreFiTimer } from "./fi-timer.js";
 import { isFormDirty, normalizeResolutionStatus } from "./fields.js";
@@ -71,6 +72,7 @@ export function restoreFormState() {
   // Re-enter edit mode if the draft was an open saved ticket.
   if (stored.editing && stored.editing.id) {
     setEditing(stored.editing);
+    syncExtraDevices();
     rememberListedValues();      // as when it was opened: what it holds is not checked again unless changed
   }
 

@@ -2,6 +2,7 @@
 
 import { $, getVal } from "../core/dom.js";
 import { setCallType, standingCallType } from "./calltype.js";
+import { syncExtraDevices } from "./devices.js";
 import { revealEnvIfFilled } from "./env-section.js";
 import { FIELD_MAP, normalizeResolutionStatus, setOs } from "./fields.js";
 import { update } from "./preview.js";
@@ -67,6 +68,7 @@ export function loadTicketIntoForm(t) {
   revealEnvIfFilled();
   checkRepeatCaller();
   setOs(t.os_name);
+  syncExtraDevices();    // the rows of its further devices, before they are remembered
   rememberListedValues();
   resetSheetState();     // a saved note was opened: its package is compared afresh
   update();
