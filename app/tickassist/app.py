@@ -10,6 +10,7 @@ from .services.callwatch import Calls
 from .services.d365 import D365Client
 from .services.features import SETTING as FEATURES_SETTING, Features
 from .services.lists import Lists
+from .services import sheets
 from .services.settings import Settings
 from .services.update import Updates
 
@@ -22,6 +23,7 @@ class App:
         self.owner = owner_file.load(config.owner_file) if owner is None else owner
         self.settings = Settings(self.store.settings, owner_file.office_settings(self.owner))
         self.settings.retire_old_defaults()
+        sheets.add_new_sheets(self.settings)
         extra, updates = (), Updates
         if config.dev:
             from . import dev

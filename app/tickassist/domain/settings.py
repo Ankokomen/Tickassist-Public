@@ -46,6 +46,7 @@ DEFAULTS = {
     "sheet_map": "",
     "sheet_overwrite": "0",
     "sheet_check": "1",           # outline values that differ from the sheet row
+    "sheet_added": "",            # the sheets a TickAssist update has added once
     # Tech roster (services/roster.py): the Apps Script web app that adds
     # Tech Name / Phone / Dealer rows to a sheet, its secret, and ask | auto | off.
     "roster_url": "",

@@ -12,7 +12,7 @@ checked against or added to the list until it is switched on again.
 """
 
 FIXED_LISTS = {
-    "device_types": ["Promax", "ProOne", "ProSensor", "ProX", "Planmeca Intra", "ProStyle Intra", "Viso",
+    "device_types": ["Promax", "ProOne", "ProSensor", "ProSensor Ethernet", "ProSensor USB", "ProX", "Planmeca Intra", "ProStyle Intra", "Viso",
                      "Server", "Workstation", "Romexis"],
     "reco_units": ["5810", "3600", "3620", "3630", "3650", "3660", "T2 2250"],
     "reco_os": ["CentOS", "Ubuntu"],

@@ -152,7 +152,7 @@ function renderSheetAlternatives(alts) {
 // Which TickAssist fields a sheet can be looked up by. Each sheet in Settings
 // picks one; typing in that field reads every sheet keyed by it.
 const SHEET_KEY_FIELDS = [
-  ["imaging_package", "Imaging Package"], ["serial_number", "Serial Number"],
+  ["imaging_package", "Imaging Package"], ["serial_number", "Serial Number"], ["didapi", "DIDAPI"],
   ["device_type", "Device Type"], ["case_number", "Case ID"], ["phone", "Phone"],
   ["dealer_name", "Dealer"], ["contact", "Contact"],
 ];
@@ -265,10 +265,17 @@ export function initSheet() {
   on("deviceType", "input", () => renderSheetAlternatives());
   // Which sheet column / section applies depends on the Device Type, so look
   // the package up again when it changes (fills empty fields only).
+  // A DIDAPI sheet's table and firmware column (ProSensor Ethernet or USB)
+  // also go by it.
   on("deviceType", "change", () => {
-    if (!getVal("imagingPackage")) return;
-    sheetLast.imaging_package = "";
-    sheetLookup(false, false, "imaging_package");
+    if (getVal("imagingPackage")) {
+      sheetLast.imaging_package = "";
+      sheetLookup(false, false, "imaging_package");
+    }
+    if (getVal("didapi")) {
+      sheetLast.didapi = "";
+      sheetLookup(false, false, "didapi");
+    }
   });
   // Every field a sheet can be keyed by watches for typing; sheetLookup does
   // nothing unless a sheet is keyed by that field.
