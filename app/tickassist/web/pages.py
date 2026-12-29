@@ -71,7 +71,12 @@ def favicon(app, req):
 
 @routes.get(r"/static/(.+)")
 def static(app, req, rel_path):
-    root = os.path.normpath(app.config.static_dir)
+    return serve_file(req, app.config.static_dir, rel_path)
+
+
+def serve_file(req, root, rel_path):
+    """A file under `root`, never outside it, with the caching above."""
+    root = os.path.normpath(root)
     full = os.path.normpath(os.path.join(root, rel_path.replace("\\", "/").lstrip("/")))
     if not full.startswith(root + os.sep):
         return Response.error("Forbidden.", 403)

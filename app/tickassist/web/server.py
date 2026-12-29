@@ -14,7 +14,7 @@ MODULES = (pages, settings, tickets, photos, lists, calls, d365, tools, roster, 
 
 # Successful requests not worth a console line: static files, and the
 # incoming-call long-poll that re-asks every 25 s all shift.
-QUIET_PREFIXES = ("/static/",)
+QUIET_PREFIXES = ("/static/", "/pmref/")
 QUIET_PATHS = ("/favicon.ico", "/api/incoming")
 
 
@@ -34,7 +34,7 @@ def make_handler(router, version):
             if (self.headers.get("Host") or "").strip().lower() not in names:
                 return False
             origin = (self.headers.get("Origin") or "").strip().lower()
-            if self.command != "GET" and origin and origin not in {"http://" + name for name in names}:
+            if self.command not in ("GET", "HEAD") and origin and origin not in {"http://" + name for name in names}:
                 return False
             return True
 
@@ -43,7 +43,9 @@ def make_handler(router, version):
                 res = Response.error("This address only answers TickAssist's own page.", 403)
             else:
                 try:
-                    req = Request(self.command, self.path, self.headers, self.rfile,
+                    # HEAD is answered as GET, without the body.
+                    method = "GET" if self.command == "HEAD" else self.command
+                    req = Request(method, self.path, self.headers, self.rfile,
                                   self.server.server_address[1])
                 except ValueError:              # an address that cannot be read
                     res = Response.error("Bad request.", 400)
@@ -55,10 +57,10 @@ def make_handler(router, version):
             if res.body is not None:
                 self.send_header("Content-Length", str(len(res.body)))
             self.end_headers()
-            if res.body:
+            if res.body and self.command != "HEAD":
                 self.wfile.write(res.body)
 
-        do_GET = do_POST = do_PUT = do_DELETE = _handle
+        do_GET = do_HEAD = do_POST = do_PUT = do_DELETE = _handle
 
         def log_request(self, code="-", size="-"):
             path = urlparse(getattr(self, "path", "")).path
