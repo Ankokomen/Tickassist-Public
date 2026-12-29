@@ -1,0 +1,24 @@
+html, body { margin: 0; height: 100%; font: 13px/1.4 system-ui, "Segoe UI", sans-serif; background: #525659; }
+#toolbar { position: absolute; top: 0; left: 0; right: 0; height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #1d2430; color: #fff; box-sizing: border-box; }
+#toolbar .spacer { flex: 1; }
+#toolbar button { background: #2f3a4b; color: #fff; border: 1px solid #45526a; border-radius: 5px; padding: 3px 9px; cursor: pointer; font: inherit; }
+#toolbar input { font: inherit; padding: 3px 6px; border-radius: 5px; border: 1px solid #45526a; }
+#pageNum { width: 52px; }
+#findBox { width: 200px; }
+#docName { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+#findStatus { min-width: 90px; color: #c9d1dc; }
+#viewerContainer { position: absolute; top: 40px; left: 0; right: 0; bottom: 0; overflow: auto; }
+#error { position: absolute; top: 60px; left: 20px; right: 20px; background: #fdecea; color: #b42318; padding: 12px 16px; border-radius: 8px; }
+
+#viewerContainer.grab { cursor: grab; }
+#viewerContainer.grab.grabbing { cursor: grabbing; }
+#viewerContainer.grab .textLayer { pointer-events: none; user-select: none; }
+#toolBtn.on { background: #3f6fb0; border-color: #5a86c4; }
+
+/* part number highlight on scanned drawings */
+.pm-hl { position:absolute; margin:-4px 0 0 -4px; padding:4px; box-sizing:content-box; border:3px solid #ff3b30; border-radius:4px; background:rgba(255,214,0,.30); pointer-events:none; z-index:5; animation:pmhl 1s ease-in-out 3; }
+@keyframes pmhl { 50% { box-shadow:0 0 0 8px rgba(255,59,48,.35); } }
+/* highlights switched off (right-click a highlight, or the toolbar button) */
+body.hl-off .pm-hl { display:none; }
+body.hl-off .textLayer .highlight, body.hl-off .textLayer .highlight.selected { background-color:transparent !important; outline:none !important; }
+#hlBtn.on { font-weight:600; }

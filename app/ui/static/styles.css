@@ -2746,3 +2746,30 @@ body[data-rotation="first-impression"]:not([data-fi-more="1"]) .fi-step[data-fi-
 .roster-box .cw-status { margin-top: 12px; }
 .roster-box ol { padding-left: 20px; margin: 14px 0 10px; line-height: 1.6; }
 .roster-box .textarea { margin-top: 4px; }
+
+/* ---- Reference (Planmeca Service Reference) ------------------------------- */
+/* The app fills the page edge to edge and scrolls inside its own frame. */
+#page-reference.active { display: flex; padding: 0; height: 100%; }
+#reference-frame { flex: 1; width: 100%; height: 100%; border: 0; background: #fff; }
+
+/* ---- Error codes under Error / Log Info and Problem / Request ------------------------------------ */
+.error-codes {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--slate-800);
+  border-left: 3px solid var(--brand-400);
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--slate-300);
+}
+.error-codes .ec-row { display: flex; gap: 10px; align-items: baseline; }
+.error-codes .ec-row + .ec-row { margin-top: 6px; }
+.error-codes .ec-text { flex: 1; min-width: 0; }
+.error-codes .ec-code { font-weight: 700; color: var(--brand-400); }
+.error-codes .ec-unit { color: var(--slate-500); margin-right: 4px; }
+.error-codes .ec-fix { color: var(--slate-500); }
+.error-codes .ec-hint { color: var(--slate-500); margin-bottom: 4px; }
+.error-codes .ec-actions { display: flex; gap: 10px; flex-shrink: 0; }
+.error-codes .btn-link { font-size: 12.5px; font-weight: 700; color: var(--brand-400); text-decoration: underline; }
+.error-codes .ec-added { color: var(--slate-500); font-weight: 700; }

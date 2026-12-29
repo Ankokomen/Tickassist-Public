@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Document viewer</title>
+<link rel="icon" type="image/png" href="app-icon.png">
+<link rel="stylesheet" href="vendor/pdfjs/web/pdf_viewer.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<div id="toolbar">
+  <span id="docName"></span>
+  <span class="spacer"></span>
+  <button id="prevPage" title="Previous page">&#9650;</button>
+  <input id="pageNum" type="number" min="1" value="1"> <span id="pageCount"></span>
+  <button id="nextPage" title="Next page">&#9660;</button>
+  <button id="zoomOut" title="Zoom out">&minus;</button>
+  <button id="zoomIn" title="Zoom in">+</button>
+  <button id="fitWidth" title="Fit width">Fit</button>
+  <button id="toolBtn" title="Switch between dragging the page and selecting text">Hand tool</button>
+  <input id="findBox" type="search" placeholder="Find in document">
+  <button id="findNext" title="Next match">Next</button>
+  <span id="findStatus"></span>
+  <button id="hlBtn" title="Show or hide the highlights (right-click a highlight to hide them)" hidden>Highlights on</button>
+</div>
+<div id="viewerContainer"><div id="viewer" class="pdfViewer"></div></div>
+<div id="error" hidden></div>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

@@ -7,7 +7,8 @@
      generator/    the Note Generator: form, preview, note, save, steps...
      lists/        managed dropdown lists, the combobox, shorthand macros
      integrations/ calls from MAX, D365, Google Sheets, transfer, drawers
-     pages/        navigation, Settings, updates, importing a server report
+     pages/        navigation, Settings, updates, importing a server report,
+                   the Reference page
      theme/        themes and the LCARS extras (call card, alerts)
 */
 
@@ -17,6 +18,7 @@ import { initFeatures } from "./features.js";
 import { initCallType } from "./generator/calltype.js";
 import { restoreFormState, saveFormState } from "./generator/draft.js";
 import { initEnvCollapsed } from "./generator/env-section.js";
+import { initErrorCodes } from "./generator/error-codes.js";
 import { initFiMore } from "./generator/fi-steps.js";
 import { startFiTimerClock } from "./generator/fi-timer.js";
 import { initGeneratorForm } from "./generator/form.js";
@@ -33,6 +35,7 @@ import { initTransfer } from "./integrations/transfer.js";
 import { initListPanels, loadAllLists } from "./lists/lists.js";
 import { initMacros, loadMacros } from "./lists/macros.js";
 import { ensureVersionBadge, initNav, switchPage } from "./pages/nav.js";
+import { initReference } from "./pages/reference.js";
 import { initImportReport } from "./pages/report-import.js";
 import { initSettingsPage, initSettingsTabs, loadSettings } from "./pages/settings.js";
 import { initUpdates } from "./pages/updates.js";
@@ -141,6 +144,8 @@ function init() {
 
   initNav();
   initGeneratorForm();
+  initErrorCodes();
+  initReference();
   initSettingsPage();
   initListPanels();
   initMacros();
