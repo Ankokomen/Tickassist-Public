@@ -45,8 +45,12 @@ ALIASES = {
     "imagingpackage": "imaging_package", "package": "imaging_package",
     "casenumber": "case_number",
 }
+# Fields no sheet fills: the Romexis version is the one on site, typed by
+# hand - a sheet only says which Romexis a package or DIDAPI goes with. A
+# column for one is left unused (Settings' Test lists it as not used).
+NEVER_FILLED = {"romexis"}
 # What a hand-written mapping may point at (the key column itself is excluded).
-FIELDS = sorted(set(ALIASES.values()))
+FIELDS = sorted(set(ALIASES.values()) - NEVER_FILLED)
 
 # TickAssist fields a sheet can be looked up BY (label shown in Settings), and
 # the column header assumed when none is given.
@@ -338,7 +342,7 @@ def _mapping(header, key_idx, map_text, label=""):
         if i == key_idx or not name:
             continue
         field = manual.get(norm(name)) or ALIASES.get(norm(name))
-        if field:
+        if field and field not in NEVER_FILLED:
             out[i] = field
             out.names[i] = name
     return out
