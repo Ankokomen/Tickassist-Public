@@ -41,6 +41,7 @@ class Request:
         self.headers = headers
         self.server_port = server_port
         self._rfile = rfile
+        self._read = 0          # how much of the body has been read
         self._json = None
 
     def arg(self, name, default=""):
@@ -59,17 +60,27 @@ class Request:
     def content_type(self):
         return (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
 
+    @property
+    def unread(self):
+        """How much of the body nothing has read (the server drops it)."""
+        return max(0, self.length - self._read)
+
     def body(self):
-        return self._rfile.read(self.length) if self.length > 0 else b""
+        if self.unread <= 0:
+            return b""
+        data = self._rfile.read(self.unread)
+        self._read += len(data)
+        return data
 
     def chunks(self, size=1024 * 1024):
         """The body in pieces, for uploads too big to hold in memory."""
-        left = self.length
+        left = self.unread
         while left > 0:
             chunk = self._rfile.read(min(left, size))
             if not chunk:
                 break
             left -= len(chunk)
+            self._read += len(chunk)
             yield chunk
 
     def json(self):

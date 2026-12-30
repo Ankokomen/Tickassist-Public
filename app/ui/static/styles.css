@@ -1252,6 +1252,9 @@ html[data-theme="light"] .repeat-caller .rc-meta { color: #92400e; }
   #print-area .block { border: 1px solid #bbb; }
   .preview-title, .preview-sub { color: #000 !important; }
   .preview-title .case { color: #000 !important; }
+  /* A manual or the Reference on the note's side: the note is still what prints. */
+  .side-view { display: none !important; }
+  .panel.side-open #print-area { display: block !important; }
 }
 
 /* ---- Incoming calls (CXone MAX) ----------------------------------------- */
@@ -2751,6 +2754,27 @@ body[data-rotation="first-impression"]:not([data-fi-more="1"]) .fi-step[data-fi-
 /* The app fills the page edge to edge and scrolls inside its own frame. */
 #page-reference.active { display: flex; padding: 0; height: 100%; }
 #reference-frame { flex: 1; width: 100%; height: 100%; border: 0; background: #fff; }
+
+/* ---- The note's side: the Reference or a manual in place of the note ---------------------- */
+.side-switch .mode-opt { font-size: 11px; padding: 5px 10px; }
+.panel.side-open { display: flex; flex-direction: column; }
+.panel.side-open #print-area, .panel.side-open #photos { display: none; }
+.side-view { flex: 1 1 auto; min-height: 75vh; display: flex; flex-direction: column; gap: 8px; }
+.side-view iframe { flex: 1 1 auto; width: 100%; border: 0; border-radius: 8px; background: #fff; }
+.side-manual-bar { display: flex; align-items: center; gap: 8px; }
+.side-manual-title {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12.5px; font-weight: 600; color: var(--slate-300);
+}
+@media (min-width: 1101px) {
+  /* A manual needs the room more than the form does. */
+  .generator:has(.panel.side-open) { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
+  /* The panel already fills the page's height: the frame takes what is left
+     under the head, and scrolls inside itself. */
+  #page-generator.active .generator > .panel.side-open { overflow: hidden; }
+  .panel.side-open .side-view { min-height: 0; }
+}
 
 /* ---- Error codes under Error / Log Info and Problem / Request ------------------------------------ */
 .error-codes {

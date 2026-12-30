@@ -277,20 +277,21 @@
     var REF = ((this.d.ref || {}).units || {}), EREF = ((this.d.ref || {}).eunits || {});
     var HTALL = ((this.d.howto || {}).procs || {}), UCAT = { 'For the office': 1, 'Quality checks': 1, 'Cleaning & care': 1, 'Romexis quick reference': 1 }, HT = {}, HU = {};
     Object.keys(HTALL).forEach(function (u) { HTALL[u].forEach(function (p) { if (UCAT[p.cat]) HU[u] = 1; else HT[u] = 1; }); });
+    // By symptom (symptoms.py): after How To on every unit that has symptoms
+    var SY = this.d.symptoms || {}, symTab = function (u, list) { if (!SY[u]) return list; var i = -1; list.forEach(function (t, j) { if (t[0] === 'howto') i = j; }); var out = list.slice(); out.splice(i < 0 ? out.length : i + 1, 0, ['symptom', 'By symptom']); return out; };
     var TABS = { pm: [['version', 'Version lookup'], ['upgrade', 'Upgrade planner'], ['matrix', 'Version history'], ['grid', 'Support grid'], ['qn', 'Quality notifications'], ['history', 'Issue history'], ['hardware', 'Hardware & serials']].concat(PARTS[s.u] ? [['parts', 'Spare parts']] : []).concat(REF[s.u] ? [['ref', 'Reference']] : []).concat(HT[s.u] ? [['howto', 'How To']] : []).concat(HU[s.u] ? [['enduser', 'End user steps']] : []).concat(EREF[s.u] ? [['eref', 'End user reference']] : []).concat(window.PMREF_PRISM_HTML && ['promax', 'proone', 'prosensor'].indexOf(s.u) >= 0 ? [['logs', 'Log analysis']] : []),
       viso: [['version', 'Version lookup'], ['upgrade', 'Upgrade planner'], ['matrix', 'Version history'], ['grid', 'Support grid'], ['qn', 'Quality notifications'], ['history', 'Issue history']].concat(this.vi && this.vi.hardware ? [['hardware', 'Hardware & serials']] : []).concat(PARTS.viso ? [['parts', 'Spare parts']] : []).concat(REF.viso ? [['ref', 'Reference']] : []).concat(HT.viso ? [['howto', 'How To']] : []).concat(HU.viso ? [['enduser', 'End user steps']] : []).concat(EREF.viso ? [['eref', 'End user reference']] : []).concat(window.PMREF_PRISM_HTML ? [['logs', 'Log analysis']] : []),
       reco: [['version', 'Models'], ['upgrade', 'Can it run…?'], ['matrix', 'Support grid'], ['qn', 'Quality notices']].concat(PARTS.reco ? [['parts', 'Spare parts']] : []).concat(this.rc && this.rc.logins ? [['logins', 'Logins & access']] : []).concat(REF.reco ? [['ref', 'Reference']] : []).concat(HT.reco ? [['howto', 'How To']] : []).concat(HU.reco ? [['enduser', 'End user steps']] : []),
       rx: [['version', 'Version lookup'], ['upgrade', 'Upgrade planner'], ['matrix', 'Version history'], ['grid', 'Support grid'], ['qn', 'Quality notifications'], ['history', 'Issue history'], ['libs', 'Implant libraries']].concat(REF.rx ? [['ref', 'Reference']] : []).concat(HT.rx ? [['howto', 'How To']] : []).concat(HU.rx ? [['enduser', 'End user steps']] : []) };
-    var tabs = TABS[s.prod].concat([['manuals', 'Manual library']]);
+    var tabs = symTab(s.u, TABS[s.prod]).concat([['manuals', 'Manual library']]);
     if (!tabs.some(function (t) { return t[0] === s.tab; })) s.tab = tabs.some(function (t) { return t[0] === 'howto'; }) ? 'howto' : 'version';
     var MODNAME = { promax: 'Planmeca ProMax', proone: 'Planmeca ProOne', prosensor: 'Planmeca ProSensor & Dixi', prox: 'Planmeca ProX', reco: 'Reconstruction PCs', rx: 'Planmeca Romexis', viso: 'Planmeca Viso' };
-    var usel = '<label class="pmref-uselw"><span>Unit / module</span><select class="pmref-usel" aria-label="Unit or module">' + (s.sys ? '<option value="" selected disabled>Choose a unit\u2026</option>' : '') +
-      UB.map(function (p) { return '<option value="' + p[0] + '"' + (!s.sys && p[0] === s.u ? ' selected' : '') + '>' + esc(MODNAME[p[0]] || p[1]) + '</option>'; }).join('') + '</select></label>' +
+    var usel = '<button type="button" class="pmref-helpbtn' + (s.help ? ' on' : '') + '" aria-pressed="' + (s.help ? 'true' : 'false') + '" title="New to PURA? Where everything is, and how to find it">Start here</button>' +
       '<button type="button" class="pmref-sysbtn' + (s.sys ? ' on' : '') + '" aria-pressed="' + (s.sys ? 'true' : 'false') + '" title="About PURA, what this copy contains, and a check for missing manuals">System</button>';
     // main tabs, Service first; sub-tabs in the same fixed order on every unit (not alphabetical), so each sits in the same place everywhere
     var GRPTIP = { 'Service': 'Step-by-step guides, reference facts, spare parts, hardware and log analysis for servicing the unit', 'Compatibility': 'Versions, upgrades and what works with what (Romexis, operating systems, PCs)', 'Known issues': 'Quality notifications and the known issues listed in the bulletins', 'End user': 'What the office staff need: step-by-step tasks and technique values' };
     var TABTIP = function (k) { return tabTip(k, s.prod); };
-    var TGROUP = [['Service', ['howto', 'ref', 'parts', 'hardware', 'logins', 'logs', 'manuals']], ['Compatibility', ['version', 'upgrade', 'grid', 'matrix', 'libs']], ['Known issues', ['qn', 'history']], ['End user', ['enduser', 'eref']]];
+    var TGROUP = [['Service', ['howto', 'symptom', 'ref', 'parts', 'hardware', 'logins', 'logs', 'manuals']], ['Compatibility', ['version', 'upgrade', 'grid', 'matrix', 'libs']], ['Known issues', ['qn', 'history']], ['End user', ['enduser', 'eref']]];
     // four main tabs (one per group); only the chosen group's sub-tabs show. Every sub-tab button stays in the DOM (hidden rows) for links and tests.
     var GRP = TGROUP.map(function (g) { return { name: g[0], tabs: tabs.filter(function (t) { return g[1].indexOf(t[0]) >= 0; }).sort(function (a, b) { return g[1].indexOf(a[0]) - g[1].indexOf(b[0]); }) }; }).filter(function (g) { return g.tabs.length; });
     var curG = GRP.filter(function (g) { return g.tabs.some(function (t) { return t[0] === s.tab; }); })[0] || GRP[0];
@@ -307,32 +308,32 @@
     var ctrl = '';
     if (s.prod === 'pm') {
       if (s.tab === 'version') ctrl += '<label class="pmref-field"><span>Imaging Package</span><select class="pmref-vsel">' + this.order.slice().reverse().map(function (v) {
-        var tm = self.pk[v].team; return '<option value="' + esc(v) + '"' + (v === s.v ? ' selected' : '') + '>' + esc(self.vlabel(v)) + ' (' + esc(self.pk[v].bulletin) + ')' + (tm && tm.avoid ? ' - DO NOT USE' : '') + '</option>'; }).join('') + '</select></label>';
+        var tm = self.pk[v].team; return '<option value="' + esc(v) + '"' + (v === s.v ? ' selected' : '') + '>' + esc(self.vlabel(v)) + ' (' + esc(self.pk[v].bulletin) + ')' + self.vflagTag('pm', v, tm) + '</option>'; }).join('') + '</select></label>';
       if (s.u === 'promax' && ['parts', 'ref', 'howto', 'enduser', 'eref'].indexOf(s.tab) >= 0) {
         var MM = (this.d.howto.models || {}).promax || [], mcur = this.htModel() || 'all';
         ctrl += '<label class="pmref-field"><span>ProMax model</span><select class="pmref-htmodel-sel">' + MM.map(function (m) { return '<option value="' + m[0] + '"' + (mcur === m[0] ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select></label><div class="pmref-small pmref-muted" style="align-self:end">Hides parts, procedures and tables for other models. Remembered on this computer.</div>';
       }
-      if (s.u === 'prosensor' && ['parts', 'ref', 'howto', 'enduser', 'eref'].indexOf(s.tab) < 0) ctrl += '<div class="pmref-field"><span>Sensor</span>' + seg('', 'data-unit', [['prosensor', 'ProSensor'], ['dixi', 'Dixi']], s.unit) + '</div>';
-      if (['hardware', 'parts', 'ref', 'howto', 'enduser', 'eref', 'grid', 'logs', 'manuals'].indexOf(s.tab) < 0) ctrl += '<label class="pmref-check"><input type="checkbox" class="pmref-shared"' + (s.shared ? ' checked' : '') + '> include shared workstation / DIDAPI items</label>';
+      if (s.u === 'prosensor' && ['parts', 'ref', 'howto', 'enduser', 'eref', 'symptom'].indexOf(s.tab) < 0) ctrl += '<div class="pmref-field"><span>Sensor</span>' + seg('', 'data-unit', [['prosensor', 'ProSensor'], ['dixi', 'Dixi']], s.unit) + '</div>';
+      if (['hardware', 'parts', 'ref', 'howto', 'enduser', 'eref', 'grid', 'logs', 'manuals', 'symptom'].indexOf(s.tab) < 0) ctrl += '<label class="pmref-check"><input type="checkbox" class="pmref-shared"' + (s.shared ? ' checked' : '') + '> include shared workstation / DIDAPI items</label>';
     } else if (s.prod === 'viso') {
       if (s.tab === 'version') ctrl += '<label class="pmref-field"><span>Viso package</span><select class="pmref-visel">' + this.vi.order.slice().reverse().map(function (v) {
-        var tm = self.vk[v].team; return '<option value="' + esc(v) + '"' + (v === s.vv ? ' selected' : '') + '>' + esc(self.vislabel(v)) + ' (' + esc(self.vk[v].bulletin) + ')' + (tm && tm.avoid ? ' - DO NOT USE' : '') + '</option>'; }).join('') + '</select></label>';
-      if (['hardware', 'parts', 'ref', 'howto', 'enduser', 'eref', 'grid', 'logs', 'manuals'].indexOf(s.tab) < 0) ctrl += '<div class="pmref-field"><span>Viso model</span>' + seg('', 'data-model', [['all', 'All models'], ['G1', 'G1'], ['G3', 'G3'], ['G5', 'G5'], ['G7', 'G7'], ['v2', 'v2 hardware']], s.model) + '</div>';
+        var tm = self.vk[v].team; return '<option value="' + esc(v) + '"' + (v === s.vv ? ' selected' : '') + '>' + esc(self.vislabel(v)) + ' (' + esc(self.vk[v].bulletin) + ')' + self.vflagTag('viso', v, tm) + '</option>'; }).join('') + '</select></label>';
+      if (['hardware', 'parts', 'ref', 'howto', 'enduser', 'eref', 'grid', 'logs', 'manuals', 'symptom'].indexOf(s.tab) < 0) ctrl += '<div class="pmref-field"><span>Viso model</span>' + seg('', 'data-model', [['all', 'All models'], ['G1', 'G1'], ['G3', 'G3'], ['G5', 'G5'], ['G7', 'G7'], ['v2', 'v2 hardware']], s.model) + '</div>';
     } else if (s.prod === 'reco') {
       if (s.tab === 'version') ctrl += '<div class="pmref-field"><span>Used with</span>' + seg('', 'data-rprod', [['all', 'ProMax + Viso'], ['ip', 'ProMax'], ['viso', 'Viso']], s.rprod) + '</div><div class="pmref-field"><span>Status</span>' + seg('', 'data-rstat', [['all', 'All'], ['current', 'Supported'], ['retired', 'Retired']], s.rstat) + '</div>';
       else ctrl += '<div class="pmref-small pmref-muted">Includes the US policy ending support for every Dell T5810 after IP 21.1 / Viso 18.2: [[T5810 policy]]</div>';
     } else {
       if (s.tab === 'version') ctrl += '<label class="pmref-field"><span>Romexis release</span><select class="pmref-rsel">' + this.rx.order.slice().reverse().map(function (v) {
         var r = self.rk[v]; return '<option value="' + esc(v) + '"' + (v === s.rv ? ' selected' : '') + '>' + esc(r.label) + (r.label !== v ? ' (official ' + esc(v) + ')' : '') + ' - ' + esc(r.bulletin) + '</option>'; }).join('') + '</select></label>';
-      if (['grid', 'manuals'].indexOf(s.tab) < 0) ctrl += '<div class="pmref-field"><span>Show info for</span>' + seg('', 'data-os', [['all', 'Windows + macOS'], ['win', 'Windows'], ['mac', 'macOS']], s.os) + '</div>';
+      if (['grid', 'manuals', 'symptom'].indexOf(s.tab) < 0) ctrl += '<div class="pmref-field"><span>Show info for</span>' + seg('', 'data-os', [['all', 'Windows + macOS'], ['win', 'Windows'], ['mac', 'macOS']], s.os) + '</div>';
     }
     var V = {
-      pm: { manuals: 'viewManuals', grid: 'viewGrid', logs: 'viewLogs', version: 'viewVersion', upgrade: 'viewUpgrade', matrix: 'viewMatrix', qn: 'viewQN', history: 'viewHistory', hardware: s.u === 'promax' ? 'viewHardware' : 'viewUnitHardware', parts: 'viewParts', ref: 'viewRef', howto: 'viewHowTo', enduser: 'viewHowTo', eref: 'viewRef', enduser: 'viewHowTo', eref: 'viewRef' },
-      viso: { manuals: 'viewManuals', grid: 'viewGrid', logs: 'viewLogs', version: 'viewViso', upgrade: 'viewVisoUpgrade', matrix: 'viewVisoMatrix', qn: 'viewVisoQN', history: 'viewHistory', hardware: 'viewVisoHardware', parts: 'viewParts', ref: 'viewRef', howto: 'viewHowTo', enduser: 'viewHowTo', eref: 'viewRef', enduser: 'viewHowTo', eref: 'viewRef' },
-      reco: { manuals: 'viewManuals', version: 'viewRecoModels', upgrade: 'viewRecoCheck', matrix: 'viewRecoMatrix', qn: 'viewRecoQN', logins: 'viewRecoLogins', parts: 'viewParts', ref: 'viewRef', howto: 'viewHowTo', enduser: 'viewHowTo', eref: 'viewRef', enduser: 'viewHowTo', eref: 'viewRef' },
-      rx: { manuals: 'viewManuals', grid: 'viewGrid', version: 'viewRomexis', upgrade: 'viewRxUpgrade', matrix: 'viewRxMatrix', qn: 'viewRxQN', history: 'viewHistory', libs: 'viewRxLibs', ref: 'viewRef', howto: 'viewHowTo', enduser: 'viewHowTo', eref: 'viewRef', enduser: 'viewHowTo', eref: 'viewRef' }
+      pm: { manuals: 'viewManuals', grid: 'viewGrid', logs: 'viewLogs', version: 'viewVersion', upgrade: 'viewUpgrade', matrix: 'viewMatrix', qn: 'viewQN', history: 'viewHistory', hardware: s.u === 'promax' ? 'viewHardware' : 'viewUnitHardware', parts: 'viewParts', ref: 'viewRef', howto: 'viewHowTo', symptom: 'viewSymptom', enduser: 'viewHowTo', eref: 'viewRef', enduser: 'viewHowTo', eref: 'viewRef' },
+      viso: { manuals: 'viewManuals', grid: 'viewGrid', logs: 'viewLogs', version: 'viewViso', upgrade: 'viewVisoUpgrade', matrix: 'viewVisoMatrix', qn: 'viewVisoQN', history: 'viewHistory', hardware: 'viewVisoHardware', parts: 'viewParts', ref: 'viewRef', howto: 'viewHowTo', symptom: 'viewSymptom', enduser: 'viewHowTo', eref: 'viewRef', enduser: 'viewHowTo', eref: 'viewRef' },
+      reco: { manuals: 'viewManuals', version: 'viewRecoModels', upgrade: 'viewRecoCheck', matrix: 'viewRecoMatrix', qn: 'viewRecoQN', logins: 'viewRecoLogins', parts: 'viewParts', ref: 'viewRef', howto: 'viewHowTo', symptom: 'viewSymptom', enduser: 'viewHowTo', eref: 'viewRef', enduser: 'viewHowTo', eref: 'viewRef' },
+      rx: { manuals: 'viewManuals', grid: 'viewGrid', version: 'viewRomexis', upgrade: 'viewRxUpgrade', matrix: 'viewRxMatrix', qn: 'viewRxQN', history: 'viewHistory', libs: 'viewRxLibs', ref: 'viewRef', howto: 'viewHowTo', symptom: 'viewSymptom', enduser: 'viewHowTo', eref: 'viewRef', enduser: 'viewHowTo', eref: 'viewRef' }
     };
-    var body = s.sys ? this.viewSystem(UB, MODNAME) : this[V[s.prod][s.tab]]();
+    var body = s.help ? this.viewHelp(tabs, GRP, GRPTIP) : s.sys ? this.viewSystem(UB, MODNAME) : this[V[s.prod][s.tab]]();
     var PU = (this.d.parts || {})[s.u];
     var counts = (PU ? PU.rows.length + ' spare part numbers, ' : '') + (s.prod === 'pm' ? this.d.packages.filter(function (p) { return !p.sheet_only; }).length + ' Imaging Package bulletins (+ team matrix), ' + this.d.qn.length + ' quality notifications'
       : s.prod === 'viso' ? this.vi.packages.filter(function (p) { return !p.sheet_only; }).length + ' Viso package bulletins (+ team matrix), ' + this.vi.qn.length + ' quality notifications'
@@ -341,14 +342,14 @@
     var missing = s.prod === 'pm' ? this.d.missing_refs : s.prod === 'viso' ? (this.vi.missing || []) : [];
     this.root.innerHTML =
       '<div class="pmref">' +
-      '<div class="pmref-banner"><div class="pmref-bannerl"><div class="pmref-app">PURA &middot; Planmeca Unified Reference App</div><div class="pmref-title pmref-module">' + esc(s.sys ? 'System' : (MODNAME[s.u] || s.u)) + '</div>' +
-      '<div class="pmref-sub">' + (s.sys ? 'About the app, what it contains, and a check for missing manuals' : counts + ' &middot; extracted ' + esc(this.d.generated)) + '</div></div>' +
+      '<div class="pmref-banner"><div class="pmref-bannerl"><div class="pmref-app">PURA &middot; Planmeca Unified Reference App' + (this.d.app ? ' &middot; <a href="#" class="pmref-verlink" title="What changed in this version (opens the System page)">v' + esc(this.d.app.version) + '</a>' : '') + '</div><div class="pmref-title pmref-module">' + esc(s.help ? 'Start here' : s.sys ? 'System' : (MODNAME[s.u] || s.u)) + '</div>' +
+      '<div class="pmref-sub">' + (s.help ? 'Where everything is in PURA, and the quickest way to what you need' : s.sys ? 'About the app, what it contains, and a check for missing manuals' : counts + ' &middot; extracted ' + esc(this.d.generated)) + '</div></div>' +
       '<div class="pmref-bannerr">' + usel + '<div class="pmref-head">' +
       '<details class="pmref-dispmenu"><summary title="Theme, colour-blind safe mode, text size, fold or unfold sections">Display</summary><div class="pmref-themes"><span>Theme</span>' +
       [['light', 'Light'], ['dark', 'Dark']].map(function (t) { return '<button type="button" class="pmref-theme' + (self.theme === t[0] ? ' on' : '') + '" data-theme="' + t[0] + '">' + t[1] + '</button>'; }).join('') +
       '<button type="button" class="pmref-cbtog' + (self.cb ? ' on' : '') + '" aria-pressed="' + (self.cb ? 'true' : 'false') + '" title="Colours that stay distinct with colour blindness, plus symbols and border styles on every status">Colour-blind safe</button>' +
       '<span>Text size</span><button type="button" class="pmref-zoom" data-z="-1" title="Smaller text" aria-label="Smaller text">A&minus;</button><span class="pmref-zoomv">' + Math.round(self.zoom * 100) + '%</span><button type="button" class="pmref-zoom" data-z="1" title="Larger text" aria-label="Larger text">A+</button><span>Sections</span><button type="button" class="pmref-foldall" data-fold="shut">Collapse all</button><button type="button" class="pmref-foldall" data-fold="open">Expand all</button></div></details></div></div></div>' +
-      (s.sys ? '' : this.extrasHtml(tabs, 'search') + tabBtns + this.extrasHtml(tabs, 'crumb') + (ctrl ? '<div class="pmref-controls">' + ctrl + '</div>' : '')) + '<div class="pmref-body">' + body + '</div>' +
+      (s.sys ? '' : this.tcBar(UB, MODNAME)) + (s.sys || s.help ? '' : this.extrasHtml(tabs, 'search') + tabBtns + this.extrasHtml(tabs, 'crumb') + (ctrl ? '<div class="pmref-controls">' + ctrl + '</div>' : '')) + '<div class="pmref-body">' + body + '</div>' +
       '<button type="button" class="pmref-totop" title="Back to top" aria-label="Back to top">&uarr; Top</button>' +
       '<div class="pmref-foot">Summaries are extracted from Planmeca technical bulletins. Where team notes and a bulletin disagree, the official bulletin takes precedence. Always confirm against the source bulletin before acting.' +
       (missing.length ? ' Not in this dataset: ' + esc(missing.join('; ')) + '.' : '') + '</div></div>';
@@ -367,10 +368,12 @@
       });
     });
     this.bind();
+    this.bindTc();
     this.bindExtras();
     this.bindLogs();
     if (s.tab === 'grid') this.bindGrid();
     if (s.tab === 'manuals') this.bindManuals();
+    if (s.tab === 'symptom' && !s.sys) this.bindSymptom();
     if (!this._peekRoot) { this._peekRoot = true; this.bindPeek(); }
     this.writeHash();
     if (!s.sys) try { localStorage.setItem('pmref-last', JSON.stringify({ u: s.u, tab: s.tab })); } catch (e) { /* no storage */ }
@@ -401,6 +404,37 @@
     })(this.d);
     return (this._docRefs = out);
   };
+  // ---- Start here: a short tour for new users (only the app's own layout and labels; no technical content)
+  App.prototype.viewHelp = function (tabs, GRP, GRPTIP) {
+    var s = this.s, U = UNITNAME[s.u] || s.u, hasSym = ((this.d.symptoms || {})[s.u] || []).length;
+    var sec = function (id, t, body) { return '<section class="pmref-help"><h3 data-fold="help-' + id + '">' + t + '</h3>' + body + '</section>'; };
+    var go = function (tab, label) { return tabs.some(function (x) { return x[0] === tab; }) ? '<a href="#" class="pmref-helpgo" data-tab="' + tab + '">' + label + '</a>' : label; };
+    return '<div class="pmref-small" style="margin-bottom:10px">PURA is the team\'s offline reference for Planmeca units: the manuals and bulletins, rewritten into steps and checks, with every fact linked to its source page. Everything below is for the unit chosen at the top right (now: <b>' + esc(U) + '</b>).</div>' +
+      sec('ways', 'Three ways in', '<ol class="pmref-htlist">' +
+        '<li><b>Something is wrong?</b> ' + (hasSym ? go('symptom', 'By symptom') : 'By symptom') + ' (Service section): pick what the office reports, such as no exposure, dark images or a code on the display, and get the guides, code groups and boards to look at, in order.</li>' +
+        '<li><b>You know a name, code or part number?</b> Use the search box at the top (press <kbd>/</kbd> from anywhere). It searches guides, error codes, spare parts, release notes, known issues and the text of every manual page. The list beside it searches this tab only, this unit (the default) or all units. Type an error code, such as E628, and it comes first in the list.</li>' +
+        '<li><b>You want to browse?</b> Use the four sections under the search box, described below.</li></ol>') +
+      sec('layout', 'Where everything is', GRP.map(function (g) {
+        return '<h4>' + esc(g.name) + '</h4><div class="pmref-small pmref-muted">' + esc(GRPTIP[g.name] || '') + '</div><ul class="pmref-htlist">' +
+          g.tabs.map(function (t) { return '<li>' + go(t[0], '<b>' + esc(t[1]) + '</b>') + ': ' + esc(tabTip(t[0], s.prod)) + '</li>'; }).join('') + '</ul>';
+      }).join('')) +
+      sec('guides', 'Using a guide', '<ul class="pmref-htlist">' +
+        '<li>' + go('howto', '<b>How To</b>') + ' lists guides by category (Calibrations, Installation ...), some split into groups such as Dimax pan, SmartPan and 3D. The <b>Filter this list</b> box only filters that page.</li>' +
+        '<li>A guide opens every stage on one page, in order. Tick a stage when it is done: it folds away, and the ticks are kept on this computer. <b>Print</b> gives a paper copy.</li>' +
+        '<li><b>Sub-articles</b> are small pages that are one part of a bigger task (for example the ceph calibration tools). They are listed on the main guide, and each one says what it is <b>Part of</b>.</li>' +
+        '<li>Click a section heading to fold or unfold it. <b>Display</b> (top right) has Collapse all and Expand all.</li>' +
+        '<li>&#9734; <b>Add to favourites</b> (next to the page name) keeps a page in the Favourites row; recent pages are listed beside it. The arrows at the left go back and forward.</li>' +
+        '<li>Right-click a tab, guide or article to preview it without opening it.</li></ul>') +
+      sec('trust', 'What the labels mean', '<ul class="pmref-htlist">' +
+        '<li>Each step ends with its source, such as <span class="pmref-srctag">p.142</span>. Click it to open the manual at that page with the passage highlighted.</li>' +
+        '<li>Official Planmeca documents win. Where team notes disagree with them, both are shown and the official one is named.</li>' +
+        '<li><b>Sources differ (newest followed):</b> two Planmeca documents disagree; the guide follows the newer one and shows both, with their dates.</li>' +
+        '<li><b>Interpretation (verify):</b> the app\'s own reading, not a Planmeca statement. Check it before relying on it.</li>' +
+        '<li><b>Team</b> tags mark the team\'s field knowledge, kept apart from Planmeca\'s instructions.</li>' +
+        '<li>Version banners (Not recommended, Warning, Worth knowing) are the team\'s decisions about software versions.</li></ul>') +
+      sec('display', 'Display and reading', '<div class="pmref-small"><b>Display</b> (top right): light or dark theme, colour-blind safe colours (statuses also get symbols and border styles), and text size (A&minus; / A+).</div>') +
+      sec('report', 'Found a mistake?', '<div class="pmref-small">Tell the app owner, with the version number from the top of the screen (it opens the change log) and the page. Corrections go into the next release.</div>');
+  };
   App.prototype.viewSystem = function (UB, MODNAME) {
     var d = this.d, vi = this.vi || {}, rx = this.rx || {}, rc = this.rc || {};
     var n = function (a) { return (a || []).length; };
@@ -414,8 +448,10 @@
       '<li>Every fact links to the page it came from. Anything that is our interpretation is labelled as such.</li>' +
       '<li>Only information for the selected unit is shown.</li>' +
       '<li>Everything runs on this computer from one folder; nothing is sent anywhere. Log analysis reads a logs folder you copy here; equipment logs hold no patient data.</li></ul>' +
+      (d.app ? '<h3 id="pmref-changelog">Version and change log</h3><p><b>PURA v' + esc(d.app.version) + '</b> &middot; built ' + esc(d.app.date) + '. When you report a problem, please give this version number.</p>' +
+        d.app.log.map(function (e, i) { return '<details class="pmref-det pmref-cl"' + (i === 0 ? ' open' : '') + '><summary><b>v' + esc(e.v) + '</b> <span class="pmref-muted">' + esc(e.date) + '</span></summary><ul>' + e.items.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></details>'; }).join('') : '') +
       '<h3>What this copy contains</h3><table class="pmref-systab"><tbody>' +
-      row('Data extracted', esc(d.generated)) +
+      (d.app ? row('PURA version', 'v' + esc(d.app.version) + ' (' + esc(d.app.date) + ')') : '') + row('Data extracted', esc(d.generated)) +
       row('Units and modules', esc(UB.map(function (p) { return MODNAME[p[0]] || p[1]; }).join(', '))) +
       row('Imaging Package bulletins', d.packages.filter(function (p) { return !p.sheet_only; }).length) +
       (vi.packages ? row('Viso package bulletins', vi.packages.filter(function (p) { return !p.sheet_only; }).length) : '') +
@@ -473,8 +509,14 @@
     var self = this, r = this.root;
     var each = function (sel, fn) { Array.prototype.forEach.call(r.querySelectorAll(sel), fn); };
     var go = function () { self.render(); self.root.scrollIntoView({ behavior: 'smooth' }); };
-    each('.pmref-usel', function (el) { el.onchange = function () { var u = el.value; if (!PRODOF[u]) return; self.s.sys = false; self.s.u = u; self.s.prod = PRODOF[u]; if (PRODOF[u] === 'pm') self.s.unit = u; self.render(); }; });
-    each('.pmref-sysbtn', function (b) { b.onclick = function () { self.s.sys = !self.s.sys; self.render(); if (self.s.sys) self.manualCheck(); }; });
+    each('.pmref-usel', function (el) { el.onchange = function () { var u = el.value; if (!PRODOF[u]) return; self.s.sys = false; self.s.help = false; self.s.u = u; self.s.prod = PRODOF[u]; if (PRODOF[u] === 'pm') self.s.unit = u; self.render(); }; });
+    each('.pmref-verlink', function (a) { a.onclick = function (e) { e.preventDefault(); self.s.help = false; self.s.sys = true; self.render(); self.manualCheck(); setTimeout(function () { var h = self.root.querySelector('#pmref-changelog'); if (h) h.scrollIntoView(); }, 30); }; });
+    each('.pmref-sysbtn', function (b) { b.onclick = function () { self.s.help = false; self.s.sys = !self.s.sys; self.render(); if (self.s.sys) self.manualCheck(); }; });
+    // Start here page, the first-visit hint and the By symptom shortcuts
+    each('.pmref-helpbtn, .pmref-gohelp', function (b) { b.onclick = function (e) { e.preventDefault(); self.s.sys = false; self.s.help = b.classList.contains('pmref-gohelp') ? true : !self.s.help; self.store('pmref-starthint', 1); go(); }; });
+    each('.pmref-starthint-x', function (b) { b.onclick = function () { self.store('pmref-starthint', 1); var x = b.closest('.pmref-starthint'); if (x) x.remove(); }; });
+    each('.pmref-gosym', function (a) { a.onclick = function (e) { e.preventDefault(); self.s.help = false; self.s.sys = false; self.s.tab = 'symptom'; go(); }; });
+    each('.pmref-helpgo', function (a) { a.onclick = function (e) { e.preventDefault(); self.s.help = false; self.s.sys = false; self.s.tab = a.getAttribute('data-tab'); go(); }; });
     each('.pmref-mcheck', function (b) { b.onclick = function () { self.manualCheck(true); }; });
     each('.pmref-resetset', function (b) { b.onclick = function () {
       if (!window.confirm('Reset saved settings on this computer (theme, text size, favourites, recent items, folded sections, ticked steps)?')) return;
@@ -563,6 +605,7 @@
     var h = '<section class="pmref-hero"><div><h2>Imaging Package ' + esc(p.v) + '</h2>' +
       '<div class="pmref-meta">' + esc(p.bulletin) + ' &middot; ' + esc(p.date) + '</div></div><div>' + pdfLink + '</div></section>';
 
+    h += this.vflagBanner('pm', s.v, p.team);
     var flags = this.d.flags.filter(function (f) { return f.v.indexOf(s.v) >= 0; });
     if (flags.length) {
       h += '<div class="pmref-flags"><div class="pmref-flags-h">Source discrepancies to be aware of</div><ul>' + flags.map(function (f) {
@@ -635,6 +678,7 @@
           (i.workaround ? '<div class="pmref-small"><b>Workaround:</b> ' + esc(i.workaround) + '</div>' : '') + '</div>';
       }).join('') + (rows.length ? '' : '<p class="pmref-muted">No catalogued known issues for this selection.</p>') + '</section>';
 
+    h += this.laterFixes('pm', s.v);
     // Important notes (verbatim)
     var pnotes = p.notes.filter(function (n) { return textForUnit(n, u); });
     if (pnotes.length) {
@@ -656,6 +700,54 @@
     return h;
   };
 
+
+  // --------------------------------------------------------------- fixes for bugs never announced (shown on every earlier release)
+  App.prototype.histOk = function (P, x) {
+    var s = this.s;
+    if (P === 'pm') return matchUnit(x.units, s.unit, s.shared);
+    if (P === 'viso') return this.modelOk(x.units);
+    var o = Array.isArray(x.os) ? x.os[0] : x.os; return this.osOk(o);
+  };
+  App.prototype.fixStart = function (P, x) {
+    var self = this, link = P === 'pm' ? function (v) { return self.vlink(v); } : P === 'viso' ? function (v) { return self.visolink(v); } : function (v) { return self.rxlink(v); };
+    return x.start === 'stated' ? '<span class="pmref-tag new" title="The fix note itself names the version the bug was in">Affects from ' + link(x.found) + ' (stated in the fix)</span>'
+      : '<span class="pmref-tag" title="Planmeca did not say when this bug started. Estimate: the release before the fix. It may be older.">Start not stated' + (x.est ? ' &middot; estimate ' + link(x.est) + ' or earlier' : '') + '</span>';
+  };
+  App.prototype.laterFixes = function (P, v) {
+    var self = this, d = this.d, order = P === 'pm' ? d.order : P === 'viso' ? d.viso.order : d.romexis.order, ix = {};
+    order.forEach(function (x, i) { ix[x] = i; });
+    if (ix[v] == null) return '';
+    var link = P === 'pm' ? function (x) { return self.vlink(x); } : P === 'viso' ? function (x) { return self.visolink(x); } : function (x) { return self.rxlink(x); };
+    var L = ((d.history || {})[P] || []).filter(function (x) { return x.kind === 'fix' && ix[x.fix] > ix[v] && (!x.found || ix[x.found] <= ix[v]) && self.histOk(P, x); });
+    if (!L.length) return '';
+    L.sort(function (a, b) { return ix[a.fix] - ix[b.fix] || (a.start === 'stated' ? -1 : 1); });
+    var nst = L.filter(function (x) { return x.start === 'stated'; }).length;
+    return '<details class="pmref-det pmref-latefix"><summary>Fixed in a later release: may affect this version (' + L.length + (nst ? ', ' + nst + ' with a stated start' : '') + ')</summary>' +
+      '<div class="pmref-small pmref-muted">Bugs that later bulletins say were fixed, but that were never listed as a known issue or quality notification. Most fix notes don\'t say when the bug started, so each one is shown on every earlier release. Nearest fix first. Match the symptom before blaming the version.</div>' +
+      '<ul class="pmref-changes">' + L.map(function (x) {
+        return '<li data-search="' + esc((x.title + ' ' + x.detail + ' fixed ' + x.fix).toLowerCase()) + '"><span class="pmref-tag ok">Fixed in ' + link(x.fix) + '</span> ' + self.fixStart(P, x) + ' ' + self.bulletinRef(x.text || x.detail || x.title) + ' <span class="pmref-muted pmref-small">(' + self.bulletinRef(x.src) + ')</span></li>';
+      }).join('') + '</ul></details>';
+  };
+
+  // --------------------------------------------------------------- team version banners (version_flags.py + team matrix "DO NOT USE")
+  App.prototype.vflags = function (P, v, team) {
+    var u = this.s.u, out = (this.d.vflags || []).filter(function (f) { return f.prod === P && f.versions.indexOf(v) >= 0 && (!f.units || f.units.indexOf(u) >= 0); });
+    if (team && team.avoid && !out.some(function (f) { return f.level === 'avoid'; })) out.unshift({ level: 'avoid', title: 'Do not use', text: team.note || '', action: '', src: ['Team matrix'] });
+    return out;
+  };
+  App.prototype.vflagBanner = function (P, v, team) {
+    var self = this, L = this.vflags(P, v, team); if (!L.length) return '';
+    var lab = { avoid: 'Version not recommended', warn: 'Warning', note: 'Worth knowing' };
+    return L.map(function (f) {
+      return '<div class="pmref-vflag pmref-vflag-' + f.level + '" role="note"><div class="pmref-vflag-k">' + lab[f.level] + '</div><div class="pmref-vflag-h">' + esc(f.title) + '</div>' +
+        (f.text ? '<div>' + esc(f.text) + '</div>' : '') + (f.action ? '<div class="pmref-vflag-a"><b>What to do:</b> ' + esc(f.action) + '</div>' : '') +
+        '<div class="pmref-small pmref-muted">Team decision &middot; source: ' + f.src.map(function (x) { return x === 'Team matrix' ? x : self.bulletinRef(x); }).join(', ') + '</div></div>';
+    }).join('');
+  };
+  App.prototype.vflagTag = function (P, v, team) {
+    var L = this.vflags(P, v, team), lv = L.some(function (f) { return f.level === 'avoid'; }) ? 'avoid' : L.some(function (f) { return f.level === 'warn'; }) ? 'warn' : '';
+    return lv === 'avoid' ? ' - DO NOT USE' : lv === 'warn' ? ' - warning' : '';
+  };
   // --------------------------------------------------------------- upgrade planner
   // ---- Upgrade planner: will this jump need a calibration? Every bulletin between "from" and "to" is read, and each
   // calibration statement is judged against the version installed now (the unit jumps straight from "from" to "to").
@@ -934,6 +1026,7 @@
         }).join('');
       }).join('') + (ki.length ? '<p class="pmref-small pmref-muted">"Listed since / not listed from" match identical wording between bulletins; reworded issues start a new history.</p>' : '<p class="pmref-muted">None for this selection.</p>') + '</section>';
 
+    h += this.laterFixes('rx', s.rv);
     var notes = r.notes.filter(function (n) { return self.osOk(n.os); });
     if (notes.length) h += '<details class="pmref-det"><summary>Important notes from the bulletin (' + notes.length + ')</summary><ul>' + notes.map(function (n) { return '<li data-search="' + esc(n.text.toLowerCase()) + '">' + esc(n.text) + '</li>'; }).join('') + '</ul></details>';
     var ch = r.changes.filter(function (c) { return self.osOk(c.os); });
@@ -1123,6 +1216,7 @@
   App.prototype.viewViso = function () {
     var self = this, s = this.s, VI = this.vi, p = this.vk[s.vv], latest = VI.order[VI.order.length - 1];
     var h = '<section class="pmref-hero"><div><h2>' + esc(this.vislabel(p.v)) + '</h2><div class="pmref-meta">' + esc(p.bulletin) + ' &middot; ' + esc(p.date || '') + '</div></div><div>' + this.docLink('Open bulletin ' + p.bulletin + ' (PDF)', p.pdf, p.media) + '</div></section>';
+    h += this.vflagBanner('viso', s.vv, p.team);
     var flags = VI.flags.filter(function (f) { return f.v.indexOf(s.vv) >= 0; });
     if (flags.length) h += '<div class="pmref-flags"><div class="pmref-flags-h">Source discrepancies / notes</div><ul>' + flags.map(function (f) { return '<li>' + esc(f.text) + '</li>'; }).join('') + '</ul></div>';
     h += this.teamBox(p.team);
@@ -1142,6 +1236,7 @@
         var res = k.gone_from ? '<span class="pmref-tag ok">Not listed from ' + self.visolink(k.gone_from) + '</span>' : '<span class="pmref-tag open">Still listed in ' + esc(self.vislabel(latest)) + '</span>';
         return '<div class="pmref-ki" data-search="' + esc(k.text.toLowerCase()) + '">' + (k.units[0] !== 'all' ? k.units.map(function (u) { return '<span class="pmref-chip">' + esc(u) + '</span>'; }).join('') + ' ' : '') + self.bulletinRef(k.text) + '<div>' + since + ' ' + res + '</div></div>';
       }).join('') + (ki.length ? '' : '<p class="pmref-muted">No known issues listed' + (s.model !== 'all' ? ' for this model' : '') + '.</p>') + '</section>';
+    h += this.laterFixes('viso', s.vv);
     if (p.notes.length) h += '<details class="pmref-det"><summary>Important notes from the bulletin (' + p.notes.length + ')</summary><ul>' + p.notes.map(function (n) { return '<li data-search="' + esc(n.toLowerCase()) + '">' + self.bulletinRef(n) + '</li>'; }).join('') + '</ul></details>';
     var ch = p.changes.filter(function (c) { return self.modelOk(c.units); }), g = { Fixed: [], New: [], Change: [] };
     ch.forEach(function (c) { (g[c.kind] || g.Change).push(c); });
@@ -1336,16 +1431,31 @@
       }
     }
     // likely factory interface
-    var PT = H.protouch_timeline || [];
-    if (['RPX', 'TPX', 'NTP', 'TPM', 'NTS', 'MXM'].indexOf(base) >= 0 && PT.length) {
-      var relaunch = (base === 'TPX' || base === 'NTP') && n >= 7210001;
-      row('', '<b>Likely user interface at delivery:</b> ' + (relaunch ? 'ProTouch 5 (ProTouch 6 if delivered from March 2025).' : 'cannot be read from the serial alone; if you know roughly when the unit was installed:') +
-        (relaunch ? '' : '<ul class="pmref-ul">' + PT.map(function (p) { return '<li><b>' + esc(p[0]) + ':</b> ' + esc(p[1]) + '</li>'; }).join('') + '</ul>') +
-        '<div class="pmref-small pmref-muted">Many units have had a ProTouch retrofit since. The sure way is the type label on the back of the ProTouch (serial ends in V + version) - see "How to identify the hardware" above.</div>');
-    }
+    var PTG = this.ptBySerial(letters, n, ((this.tcRecords(letters, n) || {}).built || {}).date || '');
+    if (PTG) row(PTG.v1 ? 'last' : '', '<b>User interface at delivery:</b> ' + (PTG.v1 ? '<span class="pmref-tag warn">&#9888; could be ProTouch 1</span> ' : '') + esc(PTG.label) + '<div class="pmref-small">' + esc(PTG.note) + '</div>' +
+      '<div class="pmref-small pmref-muted">Retrofits since delivery only go newer. The sure way is the type label on the back of the ProTouch (serial ends in V + version). Table: Hardware &rsaquo; Rules &amp; serials &rsaquo; ProTouch by serial.</div>');
     if (['VXS', 'VMS', 'VXSG', 'VMSG', 'VXSZ'].indexOf(letters) >= 0) {
       row('', '<b>Touch screen:</b> Touch screen 6 (ProTouch 6.0) has shipped on Viso since March 2025 and needs Viso 19 or newer; units built earlier have the previous touch screen unless replaced. <span class="pmref-src">G-068</span>');
     }
+  };
+  App.prototype.ptTable = function () {   // ProTouch by serial, per ProMax series (PX-131, PX-139, PX-153, G-068 + our serial ranges)
+    var self = this, PS = (this.d.hardware || {}).protouch_serial; if (!PS) return '';
+    var S = [['ProMax 2D', 'RPX'], ['ProMax 3D s / Classic', 'TPX'], ['ProMax 3D Plus (2013 model)', 'NTS'], ['ProMax 3D Mid, relaunched 3D Plus', 'NTP'], ['ProMax 3D Max', 'TPM']];
+    var rows = S.map(function (x) {
+      var b = x[1], first = PS.pt4_first[b], w = self.ptWindow6(b);
+      return '<tr><td class="nowrap"><b>' + esc(x[0]) + '</b><div class="pmref-small pmref-muted">' + b + '&hellip; / ' + b + 'V&hellip;</div></td>' +
+        '<td><span class="pmref-tag warn">&#9888;</span> Colour GUI or ProTouch 1&ndash;3' + (/^(TPX|NTP|NTS)$/.test(b) ? '<div class="pmref-small">except ' + b + PS.relaunch[0] + ' and up (relaunched, Dec 2018 on): ProTouch 4 or newer</div>' : '') + '</td>' +
+        '<td>' + (first ? 'ProTouch 2 or 3' : 'ProTouch 2 or newer') + '</td>' +
+        '<td>' + (first ? 'ProTouch 4 or newer from <b>' + b + 'V' + first + '</b>' : '<span class="pmref-muted">not listed in PX-139</span>') + '</td>' +
+        '<td>' + (w ? 'between <b>' + b + 'V' + w.from + '</b> and <b>' + b + 'V' + w.to + '</b>' : '<span class="pmref-muted">no records</span>') + '</td></tr>';
+    }).join('');
+    return '<section><h3 data-fold="ptserial">ProTouch by serial</h3>' +
+      '<div class="pmref-small">What the unit had <b>when it left the factory</b>. The question that matters: could it be ProTouch 1 or the Colour GUI? Neither is supported from Imaging Package 18 (' + self.bulletinRef('PX-153') + ').</div>' +
+      '<div class="pmref-scroll"><table class="pmref-matrix"><tr><th>Series</th><th>No V in the serial<div class="pmref-small">built before the V (PX-131)</div></th><th>V serial, below the ProTouch 4 serial<div class="pmref-small">from 19 Sep 2016 (PX-131)</div></th><th>From the first ProTouch 4.0 unit<div class="pmref-small">from 14 Sep 2017 (PX-139)</div></th><th>ProTouch 6 likely from<div class="pmref-small">from Mar 2025 (G-068); window from our serial ranges</div></th></tr>' + rows + '</table></div>' +
+      '<ul class="pmref-ul pmref-small"><li><b>V = not ProTouch 1.</b> ProTouch 1 was delivered Aug 2013 to Jun 2015 (' + self.bulletinRef('PX-153') + '); the V (new power supply) is on factory units from 19 Sep 2016 (' + self.bulletinRef('PX-131') + ', EU first, later elsewhere: a 3D Classic without V, ' + PS.nonv_late[0] + ', is still named in May 2017, ' + self.bulletinRef('IS-006A') + ').</li>' +
+      '<li><b>ProTouch 4 serials:</b> the first units with ProTouch 4.0 (' + self.bulletinRef('PX-139') + '). When ProTouch 5 replaced 4 is not in our bulletins.</li>' +
+      '<li><b>ProTouch 6 window:</b> between the last serial range in our records built before Mar 2025 and the first built from Mar 2025 (' + self.bulletinRef('G-068') + ' gives the date only). Units near the change can still have ProTouch 5.</li>' +
+      '<li><b>On site</b> (' + self.bulletinRef('PX-153') + '): the Colour GUI looks completely different; ProTouch 1 has small speaker holes near the middle of the back cover, later versions larger holes at the side; ProTouch 3 and newer have a type label whose serial ends in the version (PT311365V6 = ProTouch 6). Retrofits only ever go newer.</li></ul></section>';
   };
   App.prototype.bindSerial = function () {
     var self = this;
@@ -1376,6 +1486,7 @@
           return '<tr><td class="nowrap">' + esc(r.date) + '</td><td class="nowrap"><b>' + esc(r.sw) + '</b></td><td class="nowrap">' + esc(r.gui) + '</td><td>' + esc(r.rx) + '</td><td>' + ip + '</td><td class="pmref-small">' + esc(r.note) + '</td></tr>'; }).join('') + '</table></div></section>';
     } else {
       h += '<section><h3>Serial number check</h3>' + this.serialBox('pm', 'e.g. TDVP12345GG, RDX312000, DS150000, PT311365V6') + '</section>';
+      h += this.ptTable();
       // grouped by part of the unit; groups and rules alphabetical
       var abcH = function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); }, grpH = [];
       H.rules.forEach(function (r) { if (grpH.indexOf(r.group) < 0) grpH.push(r.group); }); grpH.sort(abcH);
@@ -1407,16 +1518,16 @@
       if (P === 'viso') return self.modelOk(x.units);
       var o = Array.isArray(x.os) ? x.os[0] : x.os; return self.osOk(o);
     };
-    var rows = list.filter(ok);
+    var rows = list.filter(ok), fixes = rows.filter(function (x) { return x.kind === 'fix'; }); rows = rows.filter(function (x) { return x.kind !== 'fix'; });
     var isOpen = function (x) { return x.status === 'open' || x.status === 'conflict'; };
     var card = function (x) {
       var st = x.status === 'fixed' ? '<span class="pmref-tag ok">' + (x.fix ? 'Fixed in ' + link(x.fix) : 'Fixed') + '</span>'
         : x.status === 'dropped' ? '<span class="pmref-tag ok" title="No explicit fix statement - the issue simply stops being listed">Not listed from ' + link(x.fix) + '</span>'
         : x.status === 'conflict' ? '<span class="pmref-tag new">Fix claimed in ' + link(x.fix) + ', still listed</span>'
         : '<span class="pmref-tag open">Open</span>';
-      var src = x.kind === 'qn' ? '<span class="pmref-tag new">Quality notification &middot; ' + self.bulletinRef(x.src) + '</span>' : '<span class="pmref-tag">Known issue &middot; ' + self.bulletinRef(x.src) + '</span>';
-      var when = x.date ? (x.date_src === 'qn' ? 'Reported ' + esc(x.date) : 'First listed ' + esc(x.date)) : '';
-      var aff = x.found ? (x.kind === 'qn' ? 'Affects ' : 'Listed in ') + link(x.found) + (x.last && x.last !== x.found ? ' &ndash; ' + link(x.last) : '') + (x.first_in_dataset ? ' <span class="pmref-muted">(already listed in the oldest bulletin here)</span>' : '') : '';
+      var src = x.kind === 'fix' ? '<span class="pmref-tag">Fix note only &middot; ' + self.bulletinRef(x.src) + '</span>' : x.kind === 'qn' ? '<span class="pmref-tag new">Quality notification &middot; ' + self.bulletinRef(x.src) + '</span>' : '<span class="pmref-tag">Known issue &middot; ' + self.bulletinRef(x.src) + '</span>';
+      var when = x.date ? (x.date_src === 'qn' ? 'Reported ' + esc(x.date) : x.date_src === 'fix' ? 'Fix released ' + esc(x.date) : 'First listed ' + esc(x.date)) : '';
+      var aff = x.kind === 'fix' ? self.fixStart(P, x) : x.found ? (x.kind === 'qn' ? 'Affects ' : 'Listed in ') + link(x.found) + (x.last && x.last !== x.found ? ' &ndash; ' + link(x.last) : '') + (x.first_in_dataset ? ' <span class="pmref-muted">(already listed in the oldest bulletin here)</span>' : '') : '';
       var also = x.listed ? ' &middot; also a bulletin known issue ' + link(x.listed[0]) + (x.listed[1] !== x.listed[0] ? ' &ndash; ' + link(x.listed[1]) : '') : '';
       var txt = (x.title + ' ' + x.detail + ' ' + x.workaround + ' ' + x.src + ' ' + lab(x.found || '') + ' ' + (x.fix ? lab(x.fix) : '')).toLowerCase();
       return '<div class="pmref-qn pmref-hist' + (isOpen(x) ? ' is-open' : '') + '" data-text="' + esc(txt) + '"><div class="pmref-small">' + src + ' ' + st + ' <span class="pmref-muted">' + when + '</span></div>' +
@@ -1429,7 +1540,8 @@
     var open = rows.filter(isOpen), closed = rows.filter(function (x) { return !isOpen(x); });
     var h = '<section><div class="pmref-hist-bar"><input type="search" class="pmref-hist-q" placeholder="Filter issues (text, bulletin, version)" value="' + esc(s.histq || '') + '"><span class="pmref-small pmref-muted">Newest first by the date the issue was first reported (quality notification date) or first listed (bulletin date). &ldquo;Not listed from&rdquo; means the issue disappears from the known-issue list without an explicit fix statement.</span></div>';
     h += '<h3>Open issues <span class="pmref-count">' + open.length + '</span></h3>' + (open.length ? open.map(card).join('') : '<p class="pmref-muted">None for this filter.</p>');
-    h += '<details class="pmref-hist-closed"' + (s.histOpen ? ' open' : '') + '><summary><b>Resolved or no longer listed</b> <span class="pmref-count">' + closed.length + '</span></summary>' + closed.map(card).join('') + '</details></section>';
+    h += '<details class="pmref-hist-closed"' + (s.histOpen ? ' open' : '') + '><summary><b>Resolved or no longer listed</b> <span class="pmref-count">' + closed.length + '</span></summary>' + closed.map(card).join('') + '</details>' +
+      (fixes.length ? '<details class="pmref-hist-closed pmref-hist-fixes"><summary><b>Fixed without an earlier notice</b> <span class="pmref-count">' + fixes.length + '</span> <span class="pmref-small pmref-muted">bugs that first appear in a bulletin as already fixed; start usually not stated</span></summary>' + fixes.map(card).join('') + '</details>' : '') + '</section>';
     return h;
   };
   App.prototype.bindHistory = function () {
@@ -1438,7 +1550,7 @@
     var apply = function () {
       var t = (q.value || '').toLowerCase().trim(); self.s.histq = q.value;
       Array.prototype.forEach.call(self.root.querySelectorAll('.pmref-hist'), function (el) { el.style.display = !t || el.getAttribute('data-text').indexOf(t) >= 0 ? '' : 'none'; });
-      if (t && det) det.open = true;
+      if (t) Array.prototype.forEach.call(self.root.querySelectorAll('.pmref-hist-closed'), function (d) { d.open = true; });
     };
     q.oninput = apply; if (det) det.ontoggle = function () { self.s.histOpen = det.open; };
     apply();
@@ -1467,6 +1579,8 @@
     var rows = P.rows, byPn = {}, pmm = s.u === 'promax' ? this.htModel() : '';
     var PMAP = { '2d_s2': /\b2D\b/, '2d_s3': /\b2D\b/, '3dc': /3D (Classic|s)\b|ProMax 3D(?! Max)/, '3dpm': /3D (Plus|Mid)\b|ProMax 3D(?! Max)/, '3dmax': /3D Max|Maximity|ProMax 3D(?! Max)/ };
     if (pmm) rows = rows.filter(function (r) { var m = r.models || ''; return !m || m === 'not stated' || PMAP[pmm].test(m); });
+    var tcm = s.u === 'promax' ? this.tcModel(this.tcParse()) : '';   // the exact model from the unit bar
+    if (tcm) { var tok = tcm.replace(/^ProMax /, '').replace(/^2D S[23]$/, '2D'); rows = rows.filter(function (r) { var m = r.models || ''; if (!m || m === 'not stated') return true; var L = m.split(', '); return L.indexOf(tok) >= 0 || (/^3D/.test(tok) && (L.indexOf('ProMax 3D') >= 0 || L.indexOf('ProMax 3D / Viso') >= 0)); }); }
     rows.forEach(function (r) { byPn[r.pn] = r; });
     if (s.partkit && byPn[s.partkit]) return this.viewKit(P, byPn, byPn[s.partkit]);
     s.partkit = null;
@@ -1482,6 +1596,7 @@
       '<div class="pmref-team pmref-partpolicy"><div class="pmref-team-h">Parts policy</div>' +
         '<div><b>Equipment under warranty:</b> recommend the refurbished part number wherever one is listed (Refurbished part number column). Tube heads: never recommend a refurbished tube head (none are listed).</div>' +
         (s.u === 'reco' ? '<div style="margin-top:4px"><b>Reco PC and Imaging PC hardware failures:</b> the office contacts Dell support first. Check the warranty with the PC\'s service tag (label on the case): [[Dell warranty]]. Recommend part numbers only after that.</div>' : '') + '</div>' +
+      (tcm ? '<div class="pmref-small pmref-tcnote">Showing the parts listed for <b>' + esc(tcm) + '</b> (from the unit bar at the top), plus parts the manual lists for every model. Change the Model there to see others.</div>' : '') +
       '<div class="pmref-parts-bar"><input type="search" class="pmref-parts-q" placeholder="Search part number, name or location" value="' + esc(s.partq || '') + '">' +
       '<select class="pmref-parts-cat">' + opt(cats, s.partcat, 'All part types') + '</select>' +
       '<select class="pmref-parts-area">' + opt(areas, s.partarea, 'All areas of the unit') + '</select>' +
@@ -1706,6 +1821,7 @@
     };
     // ---------------- guide style (claude/guide-style.md): the complete manual section, with figures and page tags
     var TAGOF = function (dk) {
+      if (/^bul_/.test(dk)) return dk.slice(4);   // bulletins cited by topic guides: "IS-113 p.7"
       if (dk === 'tg') return 'TG'; if (dk === 'dt' || /^dt/.test(dk)) return 'DT'; if (/^um_|_um$/.test(dk)) return 'UM';
       if (/_in\d?$/.test(dk)) return 'IM'; if (/^(pm|vi)_r/.test(dk)) return 'KIT'; if (dk === 'pm_qa') return 'QA'; if (dk === 'isu' || dk === 'didapi') return 'SW'; return 'TM';
     };
@@ -1735,6 +1851,7 @@
       '<li><span class="pmref-wtag pmref-w-team">Team practice (Nov 2026)</span> Stand at least 6.5 ft (2 m) from the unit, or behind the tube head, a wall or other shielding, every time you expose. Why: radiation falls off with the square of the distance (inverse square law), and the tube head sends the beam in one direction only, towards the sensor.</li></ul></div>';
     var EXPO = /exposure button|press(?:ing)? the exposure|take an exposure/i;
     var needsRad = function (x) { return !!(x.guide && x.guide.rad) || EXPO.test((x.steps || []).join(' ') + ' ' + (x.ok || '')); };
+    var needsData = function (x) { return self.isDataTopic(x.unit, x.title, (x.steps || []).join(' ') + ' ' + (x.note || '')); };
     var BANNER = '<div class="pmref-gbanner"><b>AUTHORIZED SERVICE ONLY:</b> Only an authorized Planmeca distributor or certified technician is authorized to remove covers and perform service on this equipment. Any unauthorized personnel servicing, opening, or modifying this equipment risk voiding the product warranty and may result in denial of support on future technical service calls without an authorized technician present.</div>';
     var showBanner = !umode && s.u !== 'rx';
     var appliesTo = function (only) {
@@ -1780,7 +1897,7 @@
       if (C.rad) h += RADBOX;
       h += '<section><h3 data-fold="calsecs">Sections</h3><ol class="pmref-htrows pmref-httoc">' + C.sections.map(function (c, i) {
         return '<li class="pmref-htrow' + (done['cal-' + c.id] ? ' done' : '') + '" data-key="cal-' + c.id + '"><span class="pmref-htnum">' + (i + 1) + '</span><span class="pmref-httitle"><a href="#" class="pmref-caljump" data-sec="' + c.id + '">' + esc(c.title.replace(/^\d+\.\s*/, '')) + '</a>' + (c.only ? ' <span class="pmref-wtag pmref-w-model">' + esc(c.only) + ' only</span>' : '') + '</span></li>';
-      }).join('') + '</ol><div class="pmref-small pmref-muted">Written from the manuals with their figures, in Device Tool order. Tick a section when it is done: it folds away. Ticks are saved on this computer.</div></section>';
+      }).join('') + '</ol><div class="pmref-small pmref-muted">Written from the manuals and bulletins, with their figures; each step links to its source page. Tick a section when it is done: it folds away. Ticks are saved on this computer.</div></section>';
       C.sections.forEach(function (c, i) {
         var k = 'cal-' + c.id, dn = !!done[k];
         h += '<section class="pmref-htstage' + (dn ? ' pmref-htdone' : '') + '" id="pmref-cal-' + c.id + '" data-n="' + (i + 1) + '"><h3 data-fold="st-' + k + '"' + (dn ? ' data-dflt="shut"' : '') + '><label class="pmref-htck" title="Mark this section done"><input type="checkbox" class="pmref-htdone1" data-inline="1" data-key="' + k + '"' + (dn ? ' checked' : '') + '></label>' +
@@ -1811,6 +1928,7 @@
           '<div class="pmref-small pmref-muted">' + x.parts.map(function (q) { return esc(q.pn + ' ' + q.name); }).join(' &middot; ') + '. Matched from the spare parts manual by name: confirm on the Spare parts tab before ordering.</div>' : '<div class="pmref-small pmref-muted">No spare part matched by name; search the Spare parts tab.</div>') + '</div>' : '') +
         (o.tools ? '<div class="pmref-httop"><div class="pmref-gapplies"><b>Applies to:</b> ' + esc(appliesTo(x.only)) + '</div>' + ((x.tools.length || (x.xtools || []).length || (x.derived || []).length) ? '<b>You\'ll need</b>' + toolList(x.tools, [x]) : '') + '</div>' : '') +
         (o.rad && needsRad(x) ? RADBOX : '') +
+        (o.rad && needsData(x) ? self.dataBox() : '') +
         (x.auto && !o.noAuto && !x.guide ? '<div class="pmref-small pmref-muted">Steps as written in the manual (taken from its text; the figures with the callout numbers are on the linked page).</div>' : '') +
         (x.guide ? guideHtml(x) + '<details class="pmref-gshort"><summary>Short version (reference app summary)</summary>' + stepList(x.steps, x) + '</details>' : stepList(x.steps, x)) +
         (x.tables || []).map(function (T) {
@@ -1896,8 +2014,14 @@
       var sfx = ''; Object.keys(sfxN).forEach(function (k) { if (sfxN[k] * 2 >= F2.length && (!sfx || sfxN[k] > sfxN[sfx])) sfx = k; });
       var st2 = function (t) { return sfx && F2.length > 1 && t.slice(-sfx.length) === sfx ? t.slice(0, -sfx.length) : t; };
       var anyAuto = F2.some(function (e) { return PG[e.page].auto; });
-      var h2 = crumbs([esc(P2.title)]) + (showBanner ? BANNER : '');
-      h2 += '<section><h3 data-fold="proc-' + P2.id + '">' + esc(P2.title) + '</h3>' + (CAL ? '<div class="pmref-purpose">' + calText(CAL.intro) + '</div>' : P2.purpose ? '<div class="pmref-purpose">' + esc(P2.purpose) + '</div>' : '') + passBox(P2) + '<div class="pmref-small">' + (CAL ? '<b>Applies to:</b> ' + calText(CAL.applies) : esc(P2.applies)) + '</div>' +
+      // sub-articles (howto_structure.py): "Part of" the main procedure; the main procedure lists its sub-articles
+      var PAR = P2.parent && self.htProc(P2.parent);
+      var KIDS = (H.procs[s.u] || []).filter(function (p) { return p.parent === P2.id && self.htOk(p.models); });
+      var h2 = crumbs(PAR ? [proclink(PAR.id), esc(P2.title)] : [esc(P2.title)]) + (showBanner ? BANNER : '');
+      h2 += '<section><h3 data-fold="proc-' + P2.id + '">' + esc(P2.title) + '</h3>' +
+        (PAR ? '<div class="pmref-small pmref-htpartof"><b>Part of:</b> ' + proclink(PAR.id) + '. This page covers one part of that task; the main article has the full sequence.</div>' : '') +
+        (CAL ? '<div class="pmref-purpose">' + calText(CAL.intro) + '</div>' : P2.purpose ? '<div class="pmref-purpose">' + esc(P2.purpose) + '</div>' : '') + passBox(P2) + '<div class="pmref-small">' + (CAL ? '<b>Applies to:</b> ' + calText(CAL.applies) : esc(P2.applies)) + '</div>' +
+        (KIDS.length ? '<div class="pmref-small pmref-htkids" style="margin-top:6px"><b>Sub-articles:</b> ' + KIDS.map(function (k) { return proclink(k.id); }).join(' &middot; ') + '</div>' : '') +
         '<div class="pmref-team" style="margin:10px 0 0"><div class="pmref-team-h">Order</div>' + esc(P2.why) + '</div>' +
         (P2.team ? '<div class="pmref-team pmref-teamnote" style="margin:8px 0 0"><div class="pmref-team-h">Team note</div>' + esc(P2.team) + '</div>' : '') +
         (E2.length ? '<div class="pmref-small" style="margin-top:8px"><b>Image sizes and kV / mA:</b> ' + E2.map(function (x) { return '<a href="#" class="pmref-goeref" data-title="' + esc(x.t) + '">' + esc(x.t.replace(/^(Programs|kV \/ mAs? \(3D\)|kV \/ mA): /, '')) + '</a>'; }).join(' &middot; ') + '</div>' : '') +
@@ -1905,6 +2029,7 @@
       if (CAL) return h2 + calBody(CAL, P2, F2, d2);
       h2 += '<section><h3 data-fold="proctools">You\'ll need</h3>' + toolList(tools, F2.map(function (e) { return PG[e.page]; })) + '<div class="pmref-small pmref-muted">Tags: Manual = named in the step; Screw spec = worked out from the screw standard; Parts drawing = worked out from the parts manual, verify. Adjustment pages list any extra tools they need.</div></section>';
       if (F2.some(function (e) { return needsRad(PG[e.page]); })) h2 += RADBOX;
+      if (F2.some(function (e) { return needsData(PG[e.page]); })) h2 += self.dataBox();
       // jump list and stage sections, in stage order (groups and links to other procedures kept)
       var toc = '', body = '', idx = 0;
       var tocRow = function (e) { var pg = PG[e.page]; return '<li class="pmref-htrow' + (d2[e.key] ? ' done' : '') + '" data-key="' + e.key + '"><span class="pmref-htnum">' + e.n + '</span><span class="pmref-httitle"><a href="#" class="pmref-eujump" data-n="' + e.n + '">' + esc(st2(e.t || pg.title)) + '</a> ' + wtag(pg) + onlyTag(e.only) + '</span></li>'; };
@@ -1937,21 +2062,39 @@
     // ---------------- index
     var abc = function (a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); };
     var vis = list.filter(function (p) { return !p.models || !model || p.models.indexOf(model) >= 0; });
+    // sub-articles (p.parent, howto_structure.py): listed on their main procedure's card, not as cards of their own
+    var visId = {}; vis.forEach(function (p) { visId[p.id] = p; });
+    var kids = {}; vis.forEach(function (p) { if (p.parent && visId[p.parent]) (kids[p.parent] = kids[p.parent] || []).push(p); });
+    vis = vis.filter(function (p) { return !(p.parent && visId[p.parent]); });
+    var GRS = ((H.grps || {})[s.u]) || {};
     var cats = []; vis.forEach(function (p) { if (cats.indexOf(p.cat) < 0) cats.push(p.cat); });
     var CORDER = ['Romexis quick reference', 'For the office', 'Quality checks', 'Cleaning & care', 'Calibrations', 'Installation', 'Retrofits & upgrades', 'Maintenance', 'Updates & resets', 'Software & network', 'Troubleshooting', 'Service mode', 'Reconstruction PC'];
     cats.sort(function (a, b) { var i = CORDER.indexOf(a), j = CORDER.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || abc(a, b); });
+    var ptext = function (p) { return (p.title + ' ' + (p.applies || '') + ' ' + (p.purpose || '') + ' ' + self.htFlat(p).map(function (e) { return (e.t || '') + ' ' + PG[e.page].title; }).join(' ')).toLowerCase(); };
     var card = function (p) {
-      var F3 = self.htFlat(p), d3 = self.htdone[p.id] || {}, n3 = F3.filter(function (e) { return d3[e.key]; }).length;
-      var ctext = esc((p.title + ' ' + (p.applies || '') + ' ' + (p.purpose || '') + ' ' + F3.map(function (e) { return (e.t || '') + ' ' + PG[e.page].title; }).join(' ')).toLowerCase());
+      var F3 = self.htFlat(p), d3 = self.htdone[p.id] || {}, n3 = F3.filter(function (e) { return d3[e.key]; }).length, K = kids[p.id] || [];
+      var ctext = esc(ptext(p) + K.map(function (k) { return ' ' + ptext(k); }).join(''));   // a search for a sub-article finds its main card
       if (umode) return '<div class="pmref-card pmref-htcard" data-text="' + ctext + '"><div class="pmref-card-h">' + proclink(p.id, p.short) + '</div><div class="pmref-small pmref-muted">' + F3.length + (F3.length === 1 ? ' step' : ' steps') + '</div></div>';
-      return '<div class="pmref-card pmref-htcard" data-text="' + ctext + '"><div class="pmref-card-h">' + proclink(p.id) + '</div><div class="pmref-small">' + esc(p.applies) + '</div><div class="pmref-small pmref-muted">' + F3.length + (F3.length === 1 ? ' stage' : ' stages') + (n3 ? ' &middot; ' + n3 + ' done' : '') + '</div></div>';
+      return '<div class="pmref-card pmref-htcard" data-text="' + ctext + '"><div class="pmref-card-h">' + proclink(p.id) + '</div><div class="pmref-small">' + esc(p.applies) + '</div><div class="pmref-small pmref-muted">' + F3.length + (F3.length === 1 ? ' stage' : ' stages') + (n3 ? ' &middot; ' + n3 + ' done' : '') + '</div>' +
+        (K.length ? '<div class="pmref-small pmref-htkids"><span class="pmref-muted">Sub-articles:</span> ' + K.map(function (k) { return proclink(k.id); }).join(' &middot; ') + '</div>' : '') + '</div>';
     };
     var secs = cats.map(function (c) {
-      // tasks in a category: split into groups (e.g. 2D / 3D / scanning ceph / ProCeph) when there is more than one; groups and tasks alphabetical
+      // tasks in a category: split into groups (e.g. 2D / 3D / scanning ceph / ProCeph) when there is more than one; groups and tasks alphabetical,
+      // or in the set order of howto_structure.GROUPS for that category
       var inCat = vis.filter(function (p) { return p.cat === c; }).sort(function (a, b) { return abc(a.short || a.title, b.short || b.title); });
-      var grps = []; inCat.forEach(function (p) { if (grps.indexOf(p.grp || '') < 0) grps.push(p.grp || ''); }); grps.sort(abc);
-      var body = grps.length > 1 ? grps.map(function (g) { return '<div class="pmref-htgrp"><h4 class="pmref-hwgroup">' + esc(g || 'Other') + '</h4><div class="pmref-sgrid">' + inCat.filter(function (p) { return (p.grp || '') === g; }).map(card).join('') + '</div></div>'; }).join('')
-        : '<div class="pmref-sgrid">' + inCat.map(card).join('') + '</div>';
+      var GL = GRS[c], body;
+      if (GL) {
+        var gOf = {}, pos = {}, n = 0; GL.forEach(function (g) { g[1].forEach(function (id) { gOf[id] = g[0]; pos[id] = n++; }); });
+        var order = GL.map(function (g) { return g[0]; }).concat(['Other']);
+        body = order.map(function (g) {
+          var L = inCat.filter(function (p) { return (gOf[p.id] || 'Other') === g; }).sort(function (a, b) { return (pos[a.id] === undefined ? 1e9 : pos[a.id]) - (pos[b.id] === undefined ? 1e9 : pos[b.id]); });
+          return L.length ? '<div class="pmref-htgrp"><h4 class="pmref-hwgroup">' + esc(g) + '</h4><div class="pmref-sgrid">' + L.map(card).join('') + '</div></div>' : '';
+        }).join('');
+      } else {
+        var grps = []; inCat.forEach(function (p) { if (grps.indexOf(p.grp || '') < 0) grps.push(p.grp || ''); }); grps.sort(abc);
+        body = grps.length > 1 ? grps.map(function (g) { return '<div class="pmref-htgrp"><h4 class="pmref-hwgroup">' + esc(g || 'Other') + '</h4><div class="pmref-sgrid">' + inCat.filter(function (p) { return (p.grp || '') === g; }).map(card).join('') + '</div></div>'; }).join('')
+          : '<div class="pmref-sgrid">' + inCat.map(card).join('') + '</div>';
+      }
       return '<section class="pmref-htcat" data-chip="' + esc(c) + '"><h3 data-fold="cat-' + c + '">' + esc(c) + '</h3>' + body + (c === 'Calibrations' ? '<div class="pmref-small pmref-muted">Calibrations follow the Device Tool run. When a check fails, its page links to the adjustment for that area, including pages in the other manuals.</div>' : '') + '</section>';
     });
     var item = function (id) { var x = PG[id]; if (umode) return '<li class="pmref-htitem" data-text="' + esc((x.title + ' ' + (x.ctx || '')).toLowerCase()) + '">' + (function () { var P = list.filter(function (p) { return p.stages.indexOf(id) >= 0; })[0]; return P ? '<a href="#" class="pmref-htnav" data-proc="' + P.id + '" data-jump="' + id + '">' + esc(strip(x.title)) + (x.ctx ? ' (' + esc(x.ctx) + ')' : '') + '</a>' : pglink(id); })() + '</li>';
@@ -1976,8 +2119,11 @@
       chips.push(['k:' + k, KIND[k], nStand]);
       return '<section class="pmref-htkind" data-chip="k:' + k + '"' + (nStand ? '' : ' style="display:none"') + '><h3 data-fold="kind-' + k + '">' + KIND[k] + (AREAKIND[k] ? ' <span class="pmref-muted pmref-small">by area of the unit</span>' : '') + ' <span class="pmref-count">' + nStand + '</span></h3>' + body + '</section>';
     }).join('');
-    return '<section><div class="pmref-small pmref-muted">' + (umode ? 'Pick a task: all of its steps open on one page, as written in the user\'s manual. Or search for a single step.' : 'Pick a procedure: all of its stages open on one page, in order, with tick boxes. Adjustments, covers and replacements are listed below by area of the unit; search also finds the stages inside procedures.') + '</div>' +
-      '<div class="pmref-parts-bar"><input type="search" class="pmref-htq" placeholder="' + (umode ? 'Find a step (e.g. chin rest, patient size, bite block)' : 'Find an adjustment, cover or part (name, area or part number)') + '" value="' + esc(s.htq || '') + '"></div><div class="pmref-small pmref-htqcount" aria-live="polite"></div>' + (s.u === 'promax' ? '' : modelSel('Your unit:')) + '</section>' +
+    var hasSym = !umode && ((this.d.symptoms || {})[s.u] || []).length;
+    return (hasSym ? '<div class="pmref-symcall"><b>Something not working?</b> Start from what you see: <a href="#" class="pmref-gosym">By symptom &rarr;</a></div>' : '') +
+      '<section><div class="pmref-small pmref-muted">' + (umode ? 'Pick a task: all of its steps open on one page, as written in the user\'s manual. Or search for a single step.' : 'Pick a procedure: all of its stages open on one page, in order, with tick boxes. Adjustments, covers and replacements are listed below by area of the unit; search also finds the stages inside procedures.') + '</div>' +
+      '<div class="pmref-parts-bar"><label class="pmref-field" style="flex:1"><span>Filter this list</span><input type="search" class="pmref-htq" aria-label="Filter the list on this page" placeholder="' + (umode ? 'a step, e.g. chin rest, patient size, bite block' : 'an adjustment, cover or part: name, area or part number') + '" value="' + esc(s.htq || '') + '"></label></div>' +
+      '<div class="pmref-small pmref-muted">Filters this page only. To search everything (codes, parts, manuals, other tabs), use the search box at the top (press /).</div><div class="pmref-small pmref-htqcount" aria-live="polite"></div>' + (s.u === 'promax' ? '' : modelSel('Your unit:')) + '</section>' +
       (function () {   // browse one category at a time; search still looks through all of them
         chips = chips.filter(function (c) { return c[2]; });
         if (!chips.some(function (c) { return c[0] === s.htchip; })) s.htchip = chips.length ? chips[0][0] : '';
@@ -2066,6 +2212,22 @@
   };
 
   // --------------------------------------------------------------- Reference (install / technical manuals)
+  // Planmeca's disclaimer on data, backups and computer malfunctions (Romexis manuals and every Romexis release bulletin),
+  // shown on every Romexis database / SQL topic: How To and end-user pages, procedures and reference cards.
+  App.prototype.isDataTopic = function (unit, title, body) {
+    if (unit !== 'rx') return false;
+    var re = /\b(SQL|MSSQL|database|Firebird|backups?|Database Tool|DBTool)\b/gi;
+    return re.test(title || '') || ((body || '').match(re) || []).length >= 2;
+  };
+  App.prototype.dataBox = function () {
+    var self = this, O = this.rx && this.rx.order, rv = O ? O[O.length - 1] : null;
+    var tag = function (dk, p, t) { return ' <span class="pmref-ptag">' + self.refLink(dk, p, t) + '</span>'; };
+    return '<div class="pmref-gdata"><div class="pmref-gdata-h">Data, backups and the computer system</div><ul>' +
+      '<li>Planmeca\'s manuals state: "Manufacturer claims no responsibility for the end users\' data security or for any malfunction in the computer system that may lead to loss of data."' + tag('rx_tm', 15, 'TM p.15') + tag('um_rx', 21, 'UM p.21') + '</li>' +
+      '<li>Backups are the office\'s: "Manufacturer claims no responsibility for end user backup."' + tag('rx_tm', 14, 'TM p.14') + '</li>' +
+      '<li>Every Romexis release bulletin repeats it: "Planmeca is not responsible for the end user\'s data or backup systems."' + (rv && self.rk[rv] ? ' Latest: <a href="#" class="pmref-vlink" data-rx="' + esc(rv) + '">' + esc(self.rk[rv].bulletin + ', Romexis ' + rv) + '</a>.' : '') + '</li>' +
+      '<li><span class="pmref-tag" title="Not documented by Planmeca">our interpretation</span> Before you change, move, merge or upgrade a database, make sure the office has a current backup and has agreed to the work.</li></ul></div>';
+  };
   App.prototype.refLink = function (dk, page, label, q) {
     var D = this.d.ref.docs[dk]; if (!D) return '';
     return this.docLink(label || ('p' + page), D.file, D.media, page || null, q || null);
@@ -2075,6 +2237,18 @@
     if (s.codeKey !== key) { s.codeq = ''; s.codecat = ''; s.codeKey = key; }
     var rmod = key === 'promax' ? this.htModel() : '';
     var secs = ((eref ? R.eunits : R.units)[key] || []).filter(function (x) { return !rmod || !x.models || x.models.indexOf(rmod) >= 0; }), C = eref ? null : R.codes[key];
+    var SR = (this.d.serialdb || {}).reco;
+    if (SR && SR.length && (key === 'reco' || key === 'promax' || key === 'viso') && !eref) secs = secs.concat([{ t: 'Reco PC models we shipped, by date (our records)', kind: 'table',
+      cols: ['Model', 'Configuration', 'Type', 'Main shipping window', 'First to last', 'Units'],
+      rows: SR.map(function (r) { return [r[0], r[1] || 'not stated', r[2], ymd(r[6]) + ' to ' + ymd(r[7]), ymd(r[4]) + ' to ' + ymd(r[5]), String(r[3])]; }),
+      note: 'From our legacy and modern ERP records: when each Reco PC / 3D imaging PC model and configuration was shipped. Main window = the middle 90% of shipments; first and last include later replacements and stock. HP Reco PCs are retired (US policy) and not listed.' }]);
+    var tcm2 = this.tcModel(this.tcParse());
+    if (tcm2) secs = secs.map(function (x) {
+      if (!/Reco PC & Imaging PC part numbers/.test(x.t || '')) return x;
+      var cfg = {}, vi = /^Viso/.test(tcm2); ((self.d.reco || {}).models || []).forEach(function (m) { (m.configs || []).forEach(function (c) { if (c.order) cfg[c.order] = c.ships; }); });
+      var rows = (x.rows || []).filter(function (r) { return cfg[r[0]] != null ? SHIPS(cfg[r[0]], tcm2) : (vi ? /Viso/ : /ProMax/).test(r[3] || ''); });
+      return Object.assign({}, x, { rows: rows, note: 'Showing the Reco PCs listed for ' + tcm2 + ' (from the unit bar at the top; change its Model to see others). ' + (x.note || '') });
+    });
     var HP = {}; ((this.d.howto.procs || {})[key] || []).forEach(function (p) { HP[p.id] = p; });
     var pg = function (dk, p) { return p ? ' <span class="pmref-src">' + self.refLink(dk, p) + '</span>' : ''; };
     // Reference tab: cards grouped (Environment / Networking / Radiation & Dose / Service Reference), alphabetical groups and cards
@@ -2114,6 +2288,7 @@
       }
       var pl = x.proc && HP[x.proc] ? '<div class="pmref-small" style="margin:2px 0 6px">Steps: <a href="#" class="pmref-goproc" data-proc="' + x.proc + '">' + esc(HP[x.proc].title) + ' &rarr;</a></div>' : '';
       return '<section id="pmref-ref-' + i + '" data-title="' + esc(x.t) + '"><h3>' + esc(x.t) + '</h3>' + pl + b + (x.note ? '<div class="pmref-small pmref-muted">' + esc(x.note) + '</div>' : '') +
+        (self.isDataTopic(key, x.t, JSON.stringify(x.rows || x.paras || [])) ? self.dataBox() : '') +
         (x.kind === 'atlas' ? '' : x.d ? '<div class="pmref-small pmref-muted">Source: ' + self.refLink(x.d, x.p, R.docs[x.d].label + ', p' + x.p) + '</div>' : x.src ? '<div class="pmref-small pmref-muted">Source: ' + esc(x.src) + '</div>' : '<div class="pmref-small pmref-undoc">Undocumented</div>') + '</section>';
     });
     var codesH = '';
@@ -2228,6 +2403,7 @@
 
   // ---- tooltips and right-click previews
   var TIPS = {
+    symptom: 'Start from what you see (no exposure, dark images, a code on the display ...) and get the guides, codes and boards to look at',
     howto: 'Calibrations, adjustments, cover removal and part replacement, step by step from the manuals',
     ref: 'Reference facts from the installation and technical manuals: network, environment, dose, boards and service data',
     parts: 'Spare part numbers, refurbished numbers and where each part sits in the unit',
@@ -2245,6 +2421,509 @@
     eref: 'Image sizes and exposure values for the office, from the user\'s manuals',
     manuals: 'Every manual in the app for this unit, to open in the viewer'
   };
+  // ---------------- By symptom (symptoms.py): a way in from what the technician sees; every link goes to sourced content
+  var UNITNAME = { promax: 'ProMax', proone: 'ProOne', prosensor: 'ProSensor', prox: 'ProX', reco: 'Reco PC', rx: 'Romexis', viso: 'Viso' };
+  // ---------------- Unit bar (top of every module, owner 29 Dec 2026): the serial number drives the app. Enter a serial (with or
+  // without its letters) or pick the unit; the app switches to that unit and filters to its model. Pick the versions on site
+  // and the bar checks compatibility (the Support grid's rules), lists the version's known issues with the version that
+  // fixed each, its components, and guesses the ProTouch and Reco PC (dropdowns: correct them if the guess is wrong).
+  // Sources: data.serialdb (sales records: serial, model, dates only), bulletins (packages, Romexis, Reco PC windows),
+  // team banners. Everything stays filled in while you move around, until Reset.
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var ymd = function (d) { return d ? MON[+d.slice(5, 7) - 1] + ' ' + d.slice(0, 4) : ''; };
+  var dnum = function (d) { return Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +(d.slice(8, 10) || 1)); };
+  var diso = function (t) { return new Date(t).toISOString().slice(0, 10); };
+  var addMonths = function (d, n) { var y = +d.slice(0, 4), m = +d.slice(5, 7) - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y + '-' + (m < 9 ? '0' : '') + (m + 1) + '-01'; };
+  // ProTouch / Viso touch screen by start month (hardware.protouch_timeline: PX-153, PX-098P, G-068)
+  var PT_LIST = [['', 'Colour GUI (no ProTouch)'], ['2013-08', 'ProTouch 1'], ['2015-10', 'ProTouch 2'], ['2016-07', 'ProTouch 3'], ['2017-04', 'ProTouch 4'], ['2017-09', 'ProTouch 5'], ['2025-03', 'ProTouch 6']];
+  var VTS_LIST = [['', 'Touch screen (before 6)'], ['2025-03', 'Touch screen 6']];
+  var PREUNIT = function (pre) {   // the unit a serial prefix belongs to (G-057C, as in the Hardware serial check)
+    return /^(RPX|TPX|NTP|NTS|TPM|MXM)V?$|^(RD[DX]|TD|TF|FDM|MDM|PPCS)/.test(pre) ? 'promax' : /^PROV?$|^PD[DX]$/.test(pre) ? 'proone' : /^(VXS|VMS|SVS|SWB|PPVS)/.test(pre) ? 'viso'
+      : /^IPX$/.test(pre) ? 'prox' : /^(DSH|DSR|DS|PROX)$/.test(pre) ? 'prosensor' : '';
+  };
+  var is3D = function (pre, model) { return /^(TPX|NTP|NTS|TPM|MXM)V?$|^(VXS|VMS)/.test(pre || '') || /3D|Viso/.test(model || ''); };
+  var is3DP = function (P, m) { return is3D(P.pre, m) || (P.guess || []).some(function (x) { return /3D|Viso/.test(x); }); };
+  // the exact models PURA tells apart (owner: Mids and Classics take different Reco PCs, potentiometers ...)
+  var PM_MODELS = ['ProMax 2D S2', 'ProMax 2D S3', 'ProMax 3D s', 'ProMax 3D Classic', 'ProMax 3D Plus', 'ProMax 3D Mid', 'ProMax 3D Max'];
+  var VI_MODELS = ['Viso G1', 'Viso G3', 'Viso G5', 'Viso G7'];
+  var FINE = function (name) {   // a model name in the records -> one of the models above, or ''
+    var t = name || '';
+    if (/Viso/.test(t)) { var g = t.match(/\bG\d\b/); return g ? 'Viso ' + g[0] : ''; }
+    if (/2D S2/.test(t)) return 'ProMax 2D S2'; if (/2D S3/.test(t)) return 'ProMax 2D S3';
+    if (/3D (Max|Maximity)/.test(t)) return 'ProMax 3D Max'; if (/3D Mid/.test(t)) return 'ProMax 3D Mid'; if (/3D Plus/.test(t)) return 'ProMax 3D Plus';
+    if (/3D Classic/.test(t)) return 'ProMax 3D Classic'; if (/3D ?s\b/.test(t)) return 'ProMax 3D s';
+    return '';
+  };
+  var PRE_MODELS = function (pre) {   // what a serial prefix can be (G-057C, as in the Hardware serial check)
+    return /^RPXV?$/.test(pre) ? ['ProMax 2D S2', 'ProMax 2D S3'] : /^TPXV?$/.test(pre) ? ['ProMax 3D s', 'ProMax 3D Classic'] : /^(NTP|NTS)V?$/.test(pre) ? ['ProMax 3D Plus', 'ProMax 3D Mid']
+      : /^(TPM|MXM)V?$/.test(pre) ? ['ProMax 3D Max'] : /^VXS/.test(pre) ? ['Viso G7'] : /^VMS/.test(pre) ? ['Viso G3', 'Viso G5'] : [];
+  };
+  var MKEY = { 'ProMax 2D S2': '2d_s2', 'ProMax 2D S3': '2d_s3', 'ProMax 3D s': '3dc', 'ProMax 3D Classic': '3dc', 'ProMax 3D Plus': '3dpm', 'ProMax 3D Mid': '3dpm', 'ProMax 3D Max': '3dmax',
+    'Viso G1': 'G1', 'Viso G3': 'G3', 'Viso G5': 'G5', 'Viso G7': 'G7' };
+  App.prototype.tcParse = function () {
+    // the serial typed: {x, pre, n, matches (digits only), rec (range in the sales records), unit, guess (models), built}
+    var DB = this.d.serialdb || {}, x = String(this.s.tcSer || '').toUpperCase().replace(/[\s\-]/g, ''), r = { x: x };
+    if (!x) return r;
+    if (/^\d+$/.test(x)) {   // no letters: the prefixes whose serial ranges hold this number
+      var n0 = +x, M = [], NEAR = [];
+      Object.keys(DB.units || {}).forEach(function (pre) {
+        var G = DB.units[pre].ranges || []; if (!G.length) return;
+        if (G.some(function (g) { return g[0] <= n0 && n0 <= g[1]; })) M.push(pre);
+        else { var lo = G[0][0], hi = G[G.length - 1][1], pad = Math.max(500, Math.round((hi - lo) * 0.1)); if (n0 >= lo - pad && n0 <= hi + pad) NEAR.push(pre); }   // in a gap, or just outside our records
+      });
+      r.matches = M; r.near = NEAR;
+      if (!M.length && NEAR.length === 1) { M = NEAR; r.nearOnly = true; r.matches = M; }
+      if (M.length !== 1) return r;
+      x = M[0] + x.replace(/^0+/, ''); r.x = x; r.fromDigits = true;
+    }
+    var m = x.match(/^([A-Z]+?)(V?)0*(\d+)([A-Z]{0,2})$/); if (!m) return r;
+    r.pre = DB.units && DB.units[m[1] + m[2]] ? m[1] + m[2] : (DB.units && DB.units[m[1]] ? m[1] : m[1] + m[2]); r.n = +m[3];
+    r.unit = PREUNIT(r.pre) || (DB.units && DB.units[r.pre] ? DB.units[r.pre].u : '');
+    r.rec = this.tcRecords(r.pre, r.n);
+    r.built = r.rec && r.rec.built;
+    var seen = (r.rec && r.rec.models || []).map(FINE).filter(function (x, i, a) { return x && a.indexOf(x) === i; }), pm = PRE_MODELS(r.pre);
+    r.guess = seen.length ? (pm.length ? seen.filter(function (x) { return pm.indexOf(x) >= 0; }) : seen) : pm;
+    if (!r.guess.length) r.guess = pm;
+    return r;
+  };
+  App.prototype.tcRecords = function (pre, n) {
+    var DB = this.d.serialdb || {}; if (!DB.units) return null;
+    var P = DB.units[pre]; if (!P) return { none: true };
+    var R = P.ranges || [], M = DB.models || [];
+    var names = function (gs) { var o = []; gs.forEach(function (g) { (g[5] || []).forEach(function (i) { if (o.indexOf(M[i]) < 0) o.push(M[i]); }); }); return o; };
+    var inR = R.filter(function (g) { return g[0] <= n && n <= g[1]; })[0], r = {};
+    r.first = R.length ? R.reduce(function (a, g) { return g[2] < a ? g[2] : a; }, '9999') : '';
+    if (inR) { r.range = inR; r.models = names([inR]); r.built = { date: inR[2] + '-15', to: inR[3], how: 'range', basis: inR[6] || 'b' }; return r; }
+    var lo = null, hi = null; R.forEach(function (g) { if (g[1] < n) lo = g; else if (g[0] > n && !hi) hi = g; });
+    var blk = function (g) { return String(g[0]).length; };   // a new digit count = a new numbering block (e.g. the relaunched 3D s)
+    if (lo && hi && (blk(lo) !== String(n).length || blk(hi) !== String(n).length)) { if (blk(hi) === String(n).length) lo = null; else hi = null; }
+    r.lo = lo; r.hi = hi;
+    if (lo && hi) { var a = dnum(lo[3] + '-15'), b = dnum(hi[2] + '-15'); r.models = names([lo, hi]); r.built = { date: diso(a + (b - a) * (n - lo[1]) / Math.max(1, hi[0] - lo[1])), how: 'estimate', span: Math.abs(b - a) / 864e5 }; }
+    else if (lo) { r.models = names([lo]); r.built = { date: lo[3] + '-15', how: 'after' }; }
+    else if (hi) { r.models = names([hi]); r.built = { date: hi[2] + '-15', how: 'before' }; }
+    return r;
+  };
+  App.prototype.tcModel = function (P) {   // the exact model: the user's choice, else the guess when there is only one
+    return this.s.tcModel || (P.guess && P.guess.length === 1 ? P.guess[0] : '');
+  };
+  App.prototype.tcKey = function (P) {   // the How To / parts model filter key for the model (or the guesses, when they share one)
+    var m = this.tcModel(P), L = m ? [m] : (P.guess || []), K = L.map(function (x) { return MKEY[x]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    return K.length === 1 ? K[0] : '';
+  };
+  var SHIPS = function (ships, model) {   // does a Reco PC configuration's "ships with" text name this model?
+    if (!model) return false;
+    var segs = String(ships || '').split(';'), vi = /^Viso/.test(model), seg = segs.filter(function (x) { return vi ? /Viso/.test(x) : /ProMax/.test(x); })[0];
+    if (!seg) return false;
+    if (vi) return new RegExp('\\b' + model.slice(5) + '\\b').test(seg);
+    seg = seg.replace(/ProMax/g, ' ');
+    var tok = model.replace('ProMax 3D ', '').replace('ProMax ', '');
+    return tok === 's' ? /\b3D s\b|(^|[,\/]\s*)s\b/.test(seg) : new RegExp('(^|[\\s,\\/])(3D )?' + tok + '\\b').test(seg);
+  };
+  App.prototype.tcRecoConfig = function (id, model) {   // the configuration of Reco PC model `id` that ships with `model`
+    var m = ((this.d.reco || {}).models || []).filter(function (x) { return x.id === id; })[0];
+    return m && model ? (m.configs || []).filter(function (c) { return SHIPS(c.ships, model); })[0] || null : null;
+  };
+  App.prototype.ptBySerial = function (pre, n, built) {
+    // ProTouch at delivery from a ProMax serial (hardware.protouch_serial). The question that matters: could it be
+    // ProTouch 1 or the Colour GUI (neither supported from IP 18, PX-153)? A V serial was built from 19 Sep 2016 (PX-131),
+    // after ProTouch 1 deliveries ended (Jun 2015): not ProTouch 1. PX-139 names the first unit of each series with ProTouch 4.
+    var PS = (this.d.hardware || {}).protouch_serial, m = String(pre || '').match(/^(RPX|TPX|NTP|NTS|TPM|MXM)(V?)$/); if (!PS || !m) return null;
+    var base = m[1], isV = !!m[2], first = PS.pt4_first[base], RL = PS.relaunch;
+    if (built && built.slice(0, 7) >= PS.pt6_from[0]) return { label: 'ProTouch 6 (likely)', pt6: true, src: 'G-068', note: 'Built from Mar 2025, when ProTouch 6 deliveries started (G-068). Units built near the change can still have ProTouch 5.' };
+    if (!isV && /^(TPX|NTP|NTS)$/.test(base) && n >= RL[0]) return { label: 'ProTouch 4 or newer', src: RL[2], note: 'Serial ' + RL[0] + ' or higher: relaunched model, delivered from Dec 2018 (' + RL[2] + '), after ProTouch 4.0 reached factory units (14 Sep 2017, PX-139). Not ProTouch 1.' };
+    if (isV && first && n >= first) return { label: 'ProTouch 4 or newer', src: 'PX-139', note: 'At or after ' + base + 'V' + first + ', the first ' + base + 'V unit with ProTouch 4.0 (PX-139; factory units from 14 Sep 2017). Not ProTouch 1. PX-139 does not say when ProTouch 5 replaced 4.' };
+    if (isV && first) return { label: 'ProTouch 2 or 3', src: 'PX-131 / PX-139', note: 'V serial: built from 19 Sep 2016 (PX-131), after ProTouch 1 deliveries ended in Jun 2015 (PX-153), and before ' + base + 'V' + first + ', the first unit with ProTouch 4.0 (PX-139). Not ProTouch 1.' };
+    if (isV) return { label: 'ProTouch 2 or newer', src: 'PX-131', note: 'V serial: built from 19 Sep 2016 (PX-131), after ProTouch 1 deliveries ended in Jun 2015 (PX-153). Not ProTouch 1.' };
+    return { label: 'Colour GUI or ProTouch 1-3', v1: true, src: 'PX-131 / PX-153', note: 'No V: built before the power-supply change (factory units from 19 Sep 2016 in the EU, later elsewhere; a 3D Classic without V, ' + PS.nonv_late[0] + ', is still named in ' + PS.nonv_late[2] + ' of May 2017; PX-131). It may have the Colour GUI (standard until Aug 2013) or ProTouch 1 (delivered Aug 2013 to Jun 2015), neither supported from Imaging Package 18 (PX-153). Check: the Colour GUI looks completely different; ProTouch 1 has small speaker holes near the middle of the back cover, later versions larger holes at the side; ProTouch 3 and newer have a type label whose serial ends in the version.' };
+  };
+  App.prototype.ptWindow6 = function (base) {   // the ProTouch 6 serial window from our serial ranges (builds before / from Mar 2025)
+    var U = ((this.d.serialdb || {}).units || {})[base + 'V'], PS = (this.d.hardware || {}).protouch_serial; if (!U || !PS) return null;
+    var R = U.ranges, lo = null, hi = null; R.forEach(function (g) { if (g[3] < PS.pt6_from[0]) lo = g; else if (g[2] >= PS.pt6_from[0] && !hi) hi = g; });
+    return lo && hi ? { from: lo[1] + 1, to: hi[0], lo: lo, hi: hi } : null;
+  };
+  App.prototype.tcGuessPT = function (P, unit) {   // ProTouch at delivery: from the serial (ProMax), from the build date (Viso)
+    var built = P.built && P.built.how !== 'before' ? P.built.date : '';
+    if (unit === 'viso') { if (!built) return null; var g = null; VTS_LIST.forEach(function (p) { if (!p[0] || built.slice(0, 7) >= p[0]) g = p[1]; }); return { label: g, pt6: /6/.test(g), src: 'G-068', note: 'From the build date: Touch screen 6 has shipped on Viso since March 2025 (G-068).' }; }
+    return P.pre ? this.ptBySerial(P.pre, P.n, built) : null;
+  };
+  App.prototype.tcRecoModels = function (unit) {   // Reco PC models from the bulletins (US policy: HP retired), with their start month
+    var parse = function (t) {
+      var m = String(t || '').match(/(early|mid|late)?\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)?[a-z]*\s*(\d{4})/i); if (!m) return null;
+      var mo = m[2] ? MON.indexOf(m[2].slice(0, 1).toUpperCase() + m[2].slice(1, 3).toLowerCase()) + 1 : ({ early: 1, mid: 6, late: 10 })[(m[1] || '').toLowerCase()] || 1;
+      return m[3] + '-' + (mo < 10 ? '0' : '') + mo + '-01';
+    };
+    return ((this.d.reco || {}).models || []).filter(function (m) {
+      if (/\bHP\b/.test(m.name)) return false;
+      var ships = (m.configs || []).map(function (c) { return c.ships || ''; }).join(' ');
+      return unit === 'viso' ? /Viso/.test(ships) : /ProMax/.test(ships);
+    }).map(function (m) { return { id: m.id, name: m.name, start: parse(m.shipped) }; }).filter(function (m) { return m.start; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  };
+  App.prototype.tcGuessReco = function (P, unit) {
+    if (!P.built || P.built.how === 'before' || !is3DP(P, this.tcModel(P))) return null;
+    // 1. our records (serialdb.recopair): the Reco PCs paired with this unit model in that quarter and the ones either side
+    var RP = (this.d.serialdb || {}).recopair, ms = this.tcModel(P) ? [this.tcModel(P)] : (P.guess || []);
+    if (RP && ms.length) {
+      var d0 = P.built.date, q = function (y, m) { return y + '-Q' + (Math.floor((m - 1) / 3) + 1); }, Y = +d0.slice(0, 4), Mo = +d0.slice(5, 7), Q = [];
+      [-3, 0, 3].forEach(function (k) { var mm = Mo + k, yy = Y + Math.floor((mm - 1) / 12); mm = ((mm - 1) % 12 + 12) % 12 + 1; Q.push(q(yy, mm)); });
+      var cnt = {}, tot = 0; ms.forEach(function (m) { Q.forEach(function (qq) { var c = (RP[m] || {})[qq] || {}; Object.keys(c).forEach(function (k) { cnt[k] = (cnt[k] || 0) + c[k]; tot += c[k]; }); }); });
+      var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; });
+      if (tot >= 5) {
+        var alt = top[1] && cnt[top[1]] / tot >= 0.2 ? top[1] : null;
+        return { data: true, name: top[0], alt: alt ? { name: alt } : null, n: cnt[top[0]], na: alt ? cnt[alt] : 0, tot: tot, q: Q[0] + ' to ' + Q[2], models: ms };
+      }
+    }
+    // 2. fallback, owner's rule: within 3 months after a Reco model's release, it is that model or the one just before it
+    var L = this.tcRecoModels(unit), d = P.built.date, i = -1; L.forEach(function (m, j) { if (m.start <= d) i = j; });
+    if (i < 0) return null;
+    var cur = L[i], prev = L[i - 1], lag = prev && d < addMonths(cur.start, 3);
+    var mdl = this.tcModel(P), cfg = this.tcRecoConfig(cur.id, mdl), acfg = lag ? this.tcRecoConfig(prev.id, mdl) : null;
+    return { id: cur.id, name: cur.name, cfg: cfg, alt: lag ? prev : null, altCfg: acfg };
+  };
+  App.prototype.tcEff = function (P, unit) {   // effective ProTouch / Reco: the user's choice, else the guess
+    var gpt = this.tcGuessPT(P, unit), greco = this.tcGuessReco(P, unit), s = this.s;
+    var recoL = this.tcRecoModels(unit), recoSel = s.tcReco ? recoL.filter(function (m) { return m.id === s.tcReco; })[0] : null;
+    return { pt: s.tcPt || '', ptGuess: gpt, reco: recoSel ? recoSel.name : (greco ? greco.name : ''), recoGuess: greco };   // pt: the user's pick only; the guess is checked separately
+  };
+  App.prototype.tcChecks = function (P, E, unit) {
+    // [{lv: 'bad'|'warn'|'ok', t: html}] - the Support grid's rules: listed in the bulletin = ok; outside the listed range = bad;
+    // inside the range but not listed = warn (not tested, not necessarily broken); US policy and hardware limits = bad
+    var self = this, s = this.s, out = [], add = function (lv, t) { out.push({ lv: lv, t: t }); };
+    var pkgP = (unit === 'viso') ? 'viso' : (s.prod === 'rx' ? '' : 'pm'), v = pkgP === 'viso' ? s.tcVi : pkgP === 'pm' ? s.tcIp : '';
+    var p = v ? (pkgP === 'viso' ? this.vk[v] : this.pk[v]) : null, L = (this.d.oslife || {}).os || {};
+    var pl = pkgP === 'viso' ? function (x) { return self.vislabel(x); } : function (x) { return self.vlabel(x); }, PL = pkgP === 'viso' ? 'Viso package' : 'Imaging Package';
+    var I = pkgP === 'viso' ? this.vidx : this.idx;
+    if (p && s.tcRx) {
+      var rxs = (p.romexis || []).concat(p.rx_from_rx || []).filter(function (x, i, a) { return a.indexOf(x) === i; }), RI = this.ridx || {};
+      var rl = function (x) { return self.rk[x] ? self.rk[x].label : x; };
+      if (rxs.indexOf(s.tcRx) >= 0) add('ok', 'Romexis ' + esc(rl(s.tcRx)) + ' is listed for ' + esc(PL) + ' ' + esc(pl(v)) + '.');
+      else if (rxs.length) {
+        var ix = rxs.map(function (x) { return RI[x]; }).filter(function (x) { return x != null; }), me = RI[s.tcRx];
+        var lo = Math.min.apply(null, ix), hi = Math.max.apply(null, ix), lst = rxs.map(rl).join(', ');
+        if (me != null && me < lo) add('bad', '<b>Romexis ' + esc(rl(s.tcRx)) + ' is older than any Romexis listed for ' + esc(PL) + ' ' + esc(pl(v)) + '</b> (listed: ' + esc(lst) + '). Update Romexis, or check the package is right.');
+        else if (me != null && me > hi) add('bad', '<b>Romexis ' + esc(rl(s.tcRx)) + ' is newer than any Romexis listed for ' + esc(PL) + ' ' + esc(pl(v)) + '</b> (listed: ' + esc(lst) + '). The package is probably too old for this Romexis.');
+        else add('warn', 'Romexis ' + esc(rl(s.tcRx)) + ' is not on the list for ' + esc(PL) + ' ' + esc(pl(v)) + ' (listed: ' + esc(lst) + '): not tested together, not necessarily broken.');
+      }
+    }
+    if (s.tcOs && L[s.tcOs]) {
+      var o = L[s.tcOs], st = this.osStatus(o), fams = function (A) { var r = {}; (A || []).forEach(function (n) { var f = OSFAM(n); if (f) r[f] = 1; }); return r; };
+      if (p) { var F = fams((p.windows || []).concat(p.macos || [])); if (!Object.keys(F).length) {} else if (F[s.tcOs]) add('ok', esc(o.name) + ' is listed for ' + esc(PL) + ' ' + esc(pl(v)) + '.'); else add('bad', '<b>' + esc(o.name) + ' is not listed for ' + esc(PL) + ' ' + esc(pl(v)) + '</b> (listed: ' + esc((p.windows || []).concat(p.macos || []).join(', ')) + ').'); }
+      if (s.tcRx && this.rk[s.tcRx]) { var R = this.rk[s.tcRx], F2 = fams((R.windows || []).concat(R.macos || [])); if (Object.keys(F2).length) add(F2[s.tcOs] ? 'ok' : 'bad', (F2[s.tcOs] ? '' : '<b>') + esc(o.name) + (F2[s.tcOs] ? ' is listed for Romexis ' : ' is not listed for Romexis ') + esc(R.label || s.tcRx) + (F2[s.tcOs] ? '.' : '</b> (listed: ' + esc((R.windows || []).concat(R.macos || []).join(', ')) + ').')); }
+      if (!st.ok) add('warn', esc(o.name) + ': security updates ended ' + esc(fmtD(o.sec_end)) + ' (not HIPAA compliant).');
+    }
+    if (p && E.pt && I && I[v] != null) {
+      if (unit === 'promax' && /Colour GUI|ProTouch 1$/.test(E.pt) && this.idx['18'] != null && I[v] >= this.idx['18']) add('bad', '<b>' + esc(E.pt) + ' is not supported from Imaging Package 18</b> (PX-153). ' + esc(pl(v)) + ' needs ProTouch 2 or newer.');
+      if (unit === 'promax' && /ProTouch 6/.test(E.pt) && this.idx['22'] != null && I[v] < this.idx['22']) add('bad', '<b>ProTouch 6 needs Imaging Package 22 or newer</b> (G-068 / PX-165A).');
+      if (unit === 'viso' && /Touch screen 6/.test(E.pt) && this.vidx && this.vidx['19'] != null && I[v] < this.vidx['19']) add('bad', '<b>Touch screen 6 needs Viso 19 or newer</b> (G-068).');
+    }
+    var G = E.ptGuess;
+    if (p && !E.pt && G && I && I[v] != null) {
+      if (unit === 'promax' && G.v1 && this.idx['18'] != null && I[v] >= this.idx['18']) add('warn', '<b>Check the user interface:</b> this serial has no V, so the unit may have the Colour GUI or ProTouch 1, neither supported from Imaging Package 18 (PX-153). ' + esc(pl(v)) + ' needs ProTouch 2 or newer. How to tell: the Colour GUI looks completely different; ProTouch 1 has small speaker holes near the middle of the back cover. Then pick it under ProTouch above.');
+      if (unit === 'promax' && G.pt6 && this.idx['22'] != null && I[v] < this.idx['22']) add('warn', 'Built from Mar 2025: <b>probably ProTouch 6, which needs Imaging Package 22 or newer</b> (G-068). Check the type label and pick it under ProTouch above.');
+      if (unit === 'viso' && G.pt6 && this.vidx && this.vidx['19'] != null && I[v] < this.vidx['19']) add('warn', 'Built from Mar 2025: <b>probably Touch screen 6, which needs Viso 19 or newer</b> (G-068).');
+    }
+    if (p && E.reco) {
+      var tv = /T5810/.test(E.reco);
+      if (tv && pkgP === 'pm' && this.idx['21.1'] != null && I[v] > this.idx['21.1']) add('bad', '<b>Dell T5810 Reco PCs: support ends at Imaging Package 21.1 (US policy).</b> ' + esc(pl(v)) + ' is newer.');
+      var RL = String(p.recopc_models || ''), key = (E.reco.match(/T\d{4}|T2 ADA|T2 Blackwell/) || [''])[0].replace(/^T(?=\d)/, '');
+      if (RL && key && /\d|ADA|Blackwell/.test(RL)) { var listed = RL.indexOf(key) >= 0; if (!tv || pkgP !== 'pm') add(listed ? 'ok' : 'warn', esc(E.reco) + (listed ? ' is in the Reco PC list for ' : ' is not in the Reco PC list for ') + esc(pl(v)) + '.'); }
+    }
+    return out;
+  };
+  App.prototype.tcIssues = function (unit) {   // known issues of the version picked, each with the version that fixed it
+    var self = this, s = this.s, h = '';
+    if (unit === 'viso' && s.tcVi && this.vk[s.tcVi]) {
+      var p = this.vk[s.tcVi], qn = (this.vi.qn || []).filter(function (q) { return (q.affects || []).indexOf(s.tcVi) >= 0; });
+      h += qn.map(function (q) { return '<div class="pmref-tci pmref-tci-qn"><span class="pmref-badge red">Quality notification</span> <b>' + esc(q.id || '') + '</b> ' + esc(q.title || '') + (q.fixed_in ? ' <span class="pmref-tag ok">Fixed in ' + self.visolink(q.fixed_in) + '</span>' : ' <span class="pmref-tag">No fix stated</span>') + '</div>'; }).join('');
+      h += (p.known || []).map(function (k) { return '<div class="pmref-tci">' + esc(k.text || k.title || '') + (k.fixed ? ' <span class="pmref-tag ok">Fixed in ' + self.visolink(k.fixed) + '</span>' : '') + '</div>'; }).join('');
+      return { html: h, later: this.laterFixes('viso', s.tcVi), n: qn.length + (p.known || []).length, v: this.visolink(s.tcVi) };
+    }
+    if (s.prod !== 'viso' && s.prod !== 'rx' && s.tcIp && this.pk[s.tcIp]) {
+      var P = this.pk[s.tcIp], u = s.unit, sh = s.shared;
+      var qns = this.d.qn.filter(function (q) { return q.affects.indexOf(s.tcIp) >= 0 && matchUnit(q.units, u, sh); });
+      var iss = P.issues.map(function (id) { return self.iss[id]; }).filter(function (i) { return i && matchUnit(i.units, u, sh); });
+      h += qns.map(function (q) { return '<div class="pmref-tci pmref-tci-qn"><span class="pmref-badge red">Quality notification</span> ' + self.docLink(q.id, q.pdf, q.media) + ' ' + esc(q.title) + (q.fixed_in ? ' <span class="pmref-tag ok">Fixed in ' + (self.pk[q.fixed_in] ? self.vlink(q.fixed_in) : esc(self.vlabel(q.fixed_in))) + '</span>' : ' <span class="pmref-tag">No fixed version stated</span>') + '<div class="pmref-small"><b>Workaround:</b> ' + esc(q.workaround || '') + '</div></div>'; }).join('');
+      var order = { conflict: 0, fixed: 1, dropped: 2, open: 3 };
+      h += iss.map(function (i) { return { i: i, st: self.issueStatus(i, s.tcIp) }; }).sort(function (a, b) { return order[a.st.kind] - order[b.st.kind]; }).map(function (r) {
+        return '<div class="pmref-tci pmref-k-' + r.st.kind + '"><b>' + esc(r.i.title) + '</b><div class="pmref-res">' + r.st.html + '</div>' + (r.i.workaround ? '<div class="pmref-small"><b>Workaround:</b> ' + esc(r.i.workaround) + '</div>' : '') + '</div>';
+      }).join('');
+      return { html: h, later: this.laterFixes('pm', s.tcIp), n: qns.length + iss.length, v: this.vlink(s.tcIp) };
+    }
+    if (s.prod === 'rx' && s.tcRx && this.rk[s.tcRx]) {
+      var R = this.rk[s.tcRx];
+      h += (R.known || []).map(function (k) { return '<div class="pmref-tci">' + (k.area ? '<b>' + esc(k.area) + ':</b> ' : '') + esc(k.text || '') + '</div>'; }).join('');
+      return { html: h, later: this.laterFixes('rx', s.tcRx), n: (R.known || []).length, v: this.rxlink(s.tcRx) };
+    }
+    return null;
+  };
+  App.prototype.tcComponents = function (unit) {
+    var s = this.s, p = unit === 'viso' ? (s.tcVi && this.vk[s.tcVi]) : (s.prod !== 'rx' && s.tcIp && this.pk[s.tcIp]); if (!p || !p.components) return '';
+    var u = unit, keys = Object.keys(p.components).filter(function (k) {
+      if (u === 'viso') return true;
+      if (u === 'promax') return /ProMax|RecoPC|Device|DIDAPI/.test(k);
+      if (u === 'proone') return /ProOne|Device|DIDAPI/.test(k);
+      if (u === 'prosensor') return /ProSensor|Device|DIDAPI/.test(k);
+      if (u === 'prox') return /ProSensor|DIDAPI/.test(k);
+      return /DIDAPI/.test(k);
+    });
+    return keys.length ? '<table class="pmref-kv">' + keys.map(function (k) { return '<tr><th>' + esc(k) + '</th><td>' + esc(p.components[k]) + '</td></tr>'; }).join('') + '</table><div class="pmref-small pmref-muted">As listed in ' + esc(p.bulletin) + '; components a bulletin does not list are not shown.</div>' : '';
+  };
+  App.prototype.tcFits = function (unit) {
+    // for each field, which options the bulletins list together with the other fields already picked:
+    // returns per option a list of true (listed) / false (not listed) / null (the bulletin has no list) - one per constraint
+    var self = this, s = this.s, viso = unit === 'viso', pk = viso ? this.vk : this.pk, pv = viso ? s.tcVi : (s.prod === 'rx' ? '' : s.tcIp);
+    var OSF = function (A) { var r = {}; (A || []).forEach(function (n) { var f = OSFAM(n); if (f) r[f] = 1; }); return r; };
+    var osIn = function (A, k) { var F = OSF(A); return Object.keys(F).length ? !!F[k] : null; };
+    var rxOf = function (p) { return (p.romexis || []).concat(p.rx_from_rx || []); };
+    var recoName = function (id) { var m = self.tcRecoModels(unit).filter(function (x) { return x.id === id; })[0]; return m ? m.name : ''; };
+    var recoOk = function (p, name, ver) {
+      if (!name) return null;
+      if (/T5810/.test(name) && !viso && self.idx['21.1'] != null && self.idx[ver] > self.idx['21.1']) return false;   // US policy
+      var RL = String(p.recopc_models || ''), toks = (RL.match(/T5810|3620|3630|3650|3660|ADA|Blackwell/g) || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
+      if (toks.length < 2) return null;
+      var k = (name.match(/T\d{4}|T2 Ada|T2 Blackwell/i) || [''])[0].replace(/^T(?=\d)/, '').replace(/^T2 Ada$/i, 'ADA').replace(/^T2 Blackwell$/i, 'Blackwell');
+      return k ? RL.indexOf(k) >= 0 : null;
+    };
+    var ptOk = function (ver, pt) {
+      if (!pt || !ver) return null;
+      if (!viso) { var I = self.idx; if (/Colour GUI|ProTouch 1$/.test(pt)) return I[ver] < I['18']; if (/ProTouch 6/.test(pt)) return I[ver] >= I['22']; return true; }
+      var J = self.vidx || {}; return /6/.test(pt) ? J[ver] >= J['19'] : true;
+    };
+    return {
+      pkg: function (v) { var p = pk[v], r = []; if (!p) return r; if (s.tcRx) r.push(rxOf(p).length ? rxOf(p).indexOf(s.tcRx) >= 0 : null); if (s.tcOs) r.push(osIn((p.windows || []).concat(p.macos || []), s.tcOs)); if (s.tcReco) r.push(recoOk(p, recoName(s.tcReco), v)); if (s.tcPt) r.push(ptOk(v, s.tcPt)); return r; },
+      rx: function (x) { var r = [], p = pv && pk[pv]; if (p) r.push(rxOf(p).length ? rxOf(p).indexOf(x) >= 0 : null); if (s.tcOs && self.rk[x]) r.push(osIn((self.rk[x].windows || []).concat(self.rk[x].macos || []), s.tcOs)); return r; },
+      os: function (k) { var r = [], p = pv && pk[pv]; if (p) r.push(osIn((p.windows || []).concat(p.macos || []), k)); if (s.tcRx && self.rk[s.tcRx]) r.push(osIn((self.rk[s.tcRx].windows || []).concat(self.rk[s.tcRx].macos || []), k)); return r; },
+      reco: function (id) { var p = pv && pk[pv]; return p ? [recoOk(p, recoName(id), pv)] : []; },
+      pt: function (name) { return pv ? [ptOk(pv, name)] : []; },
+      label: function (field) {   // what the options are checked against
+        var L = [], rl = s.tcRx && self.rk[s.tcRx] ? 'Romexis ' + (self.rk[s.tcRx].label || s.tcRx) : '', on = s.tcOs && ((self.d.oslife || {}).os || {})[s.tcOs] ? ((self.d.oslife || {}).os || {})[s.tcOs].name : '';
+        var pl = pv ? (viso ? self.vislabel(pv) : self.vlabel(pv)) : '';
+        if (field === 'pkg') L = [rl, on, s.tcReco ? recoName(s.tcReco).replace(/^Dell (Precision |Pro Max Tower )?/, '') : '', s.tcPt];
+        if (field === 'rx') L = [pl, on]; if (field === 'os') L = [pl, rl]; if (field === 'reco' || field === 'pt') L = [pl];
+        return L.filter(Boolean).join(' + ');
+      }
+    };
+  };
+  App.prototype.tcGroup = function (list, cur, lab, FIT, field) {   // options without the 'not known' head, grouped like opt()
+    var o1 = function (v, mark) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + (mark ? '\u2713 ' : '') + esc(lab(v)) + '</option>'; };
+    var res = list.map(function (v) { var r = FIT[field](v).filter(function (x) { return x !== null; }); return { v: v, has: r.length > 0, ok: r.length > 0 && r.every(Boolean) }; });
+    if (!res.some(function (x) { return x.has; })) return list.map(function (v) { return o1(v); }).join('');
+    var ok = res.filter(function (x) { return x.ok; }), other = res.filter(function (x) { return !x.ok; });
+    return (ok.length ? '<optgroup label="\u2713 Works with ' + esc(FIT.label(field)) + '">' + ok.map(function (x) { return o1(x.v, true); }).join('') + '</optgroup>' : '') +
+      '<optgroup label="' + (ok.length ? 'Not on the lists for it' : 'None listed with ' + esc(FIT.label(field))) + '">' + other.map(function (x) { return o1(x.v); }).join('') + '</optgroup>';
+  };
+  App.prototype.tcBar = function (UB, MODNAME) {
+    var self = this, s = this.s, P = this.tcParse(), unit = s.sys || s.help ? (P.unit || s.u) : s.u, DB = this.d.serialdb || {};
+    var FIT = this.tcFits(P.unit && (s.sys || s.help) ? P.unit : s.u);
+    var opt = function (list, cur, lab, none, field) {
+      var o1 = function (v, mark) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + (mark ? '\u2713 ' : '') + esc(lab(v)) + '</option>'; };
+      var head = '<option value="">' + (none || 'not known') + '</option>';
+      if (!field) return head + list.map(function (v) { return o1(v); }).join('');
+      var res = list.map(function (v) { var r = FIT[field](v).filter(function (x) { return x !== null; }); return { v: v, has: r.length > 0, ok: r.length > 0 && r.every(Boolean) }; });
+      if (!res.some(function (x) { return x.has; })) return head + list.map(function (v) { return o1(v); }).join('');
+      var ok = res.filter(function (x) { return x.ok; }), other = res.filter(function (x) { return !x.ok; });
+      return head + (ok.length ? '<optgroup label="\u2713 Tested with ' + esc(FIT.label(field)) + '">' + ok.map(function (x) { return o1(x.v, true); }).join('') + '</optgroup>' : '') +
+        '<optgroup label="' + (ok.length ? 'Not on the tested lists' : 'None listed with ' + esc(FIT.label(field))) + '">' + other.map(function (x) { return o1(x.v); }).join('') + '</optgroup>';
+    };
+    var fld = function (lab, html) { return '<label class="pmref-field"><span>' + lab + '</span>' + html + '</label>'; };
+    var f = fld('Serial number', '<span class="pmref-tcserw"><input type="text" class="pmref-tcser" value="' + esc(s.tcSer || '') + '" placeholder="with or without the letters" autocomplete="off" spellcheck="false" aria-label="Serial number, with or without the letters"><button type="button" class="pmref-foldall pmref-tcgo" title="Look up this serial (or press Enter)">Look up</button></span>');
+    f += fld('Unit', '<select class="pmref-usel" aria-label="Unit or module">' + (s.sys || s.help ? '<option value="" selected disabled>Choose a unit\u2026</option>' : '') + UB.map(function (p) { return '<option value="' + p[0] + '"' + (!s.sys && !s.help && p[0] === s.u ? ' selected' : '') + '>' + esc(MODNAME[p[0]] || p[1]) + '</option>'; }).join('') + '</select>');
+    var pm = ['promax', 'proone', 'prosensor', 'prox', 'reco'].indexOf(unit) >= 0;
+    if (pm) f += fld('Imaging Package', '<select class="pmref-tcsel" data-k="tcIp">' + opt(this.order.slice().reverse(), s.tcIp, function (v) { return self.vlabel(v) + self.vflagTag('pm', v, self.pk[v].team); }, '', 'pkg') + '</select>');
+    if (unit === 'viso' && this.vi) f += fld('Viso package', '<select class="pmref-tcsel" data-k="tcVi">' + opt(this.vi.order.slice().reverse(), s.tcVi, function (v) { return self.vislabel(v) + self.vflagTag('viso', v, self.vk[v].team); }, '', 'pkg') + '</select>');
+    if (this.rx) f += fld('Romexis', '<select class="pmref-tcsel" data-k="tcRx">' + opt(this.rx.order.slice().reverse(), s.tcRx, function (v) { return self.rk[v] ? self.rk[v].label : v; }, '', 'rx') + '</select>');
+    var OSL = (this.d.oslife || {}).os || {}, oss = OSORDER.filter(function (k) { return OSL[k] && OSL[k].fam !== 'srv'; });
+    f += fld('Operating system', '<select class="pmref-tcsel" data-k="tcOs">' + opt(oss, s.tcOs, function (k) { return OSL[k].name; }, '', 'os') + '</select>');
+    var E = this.tcEff(P, unit), ML = unit === 'promax' ? PM_MODELS : unit === 'viso' ? VI_MODELS : null;
+    if (ML) f += fld('Model', '<select class="pmref-tcsel" data-k="tcModel"><option value="">' + (P.guess && P.guess.length ? 'Guess: ' + esc(P.guess.map(function (x) { return x.replace(/^(ProMax|Viso) /, ''); }).join(' or ')) : 'not known') + '</option>' + ML.map(function (m) { return '<option value="' + esc(m) + '"' + (s.tcModel === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>');
+    if (unit === 'promax' || unit === 'viso') {
+      var LL = unit === 'viso' ? VTS_LIST : PT_LIST;
+      f += fld(unit === 'viso' ? 'Touch screen' : 'ProTouch', '<select class="pmref-tcsel" data-k="tcPt"><option value="">' + (E.ptGuess ? 'Guess: ' + esc(E.ptGuess.label) : 'not known') + '</option>' + self.tcGroup(LL.map(function (p) { return p[1]; }), s.tcPt, function (x) { return x; }, FIT, 'pt') + '</select>');
+    }
+    var mdl = this.tcModel(P);
+    if ((unit === 'promax' && (mdl ? /3D/.test(mdl) : (is3DP(P, '') || /^3d/.test(this.htModel())))) || unit === 'viso') {
+      var g = E.recoGuess;
+      f += fld('Reco PC', '<select class="pmref-tcsel" data-k="tcReco"><option value="">' + (g ? 'Guess: ' + esc(g.name.replace(/^Dell (Precision |Pro Max Tower )?/, '')) + (g.alt ? ' or ' + esc(g.alt.name.replace(/^Dell (Precision |Pro Max Tower )?/, '')) : '') : 'not known') + '</option>' +
+        (function () { var RM = self.tcRecoModels(unit), nm = {}; RM.forEach(function (m) { nm[m.id] = m.name; }); return self.tcGroup(RM.map(function (m) { return m.id; }), s.tcReco, function (id) { return nm[id]; }, FIT, 'reco'); })() + '</select>');
+    }
+    var any = s.tcSer || s.tcIp || s.tcVi || s.tcRx || s.tcOs || s.tcPt || s.tcReco || s.tcModel;
+    f += '<div class="pmref-field pmref-tcbtns"><span>&nbsp;</span><div>' + (any ? '<button type="button" class="pmref-foldall pmref-tcopen" aria-expanded="' + (s.tcOpen !== false) + '">' + (s.tcOpen !== false ? 'Hide details' : 'Show details') + '</button> ' : '') + '<button type="button" class="pmref-foldall pmref-tcreset" title="Clear the unit and go back to the start page">Reset</button></div></div>';
+    // one-line summary: what the bar knows, and how many flags and known issues
+    var C = this.tcChecks(P, E, unit), nb = C.filter(function (c) { return c.lv === 'bad'; }).length, nw = C.filter(function (c) { return c.lv === 'warn'; }).length, KI = this.tcIssues(unit);
+    var chips = [];
+    if (P.x) chips.push('<b>' + esc(P.x) + '</b>');
+    if (this.tcModel(P)) chips.push(esc(this.tcModel(P)) + (s.tcModel ? '' : ' <span class="pmref-muted">(guess)</span>')); else if (P.guess && P.guess.length) chips.push(esc(P.guess.join(' or '))); else if (P.unit) chips.push(esc(UNITNAME[P.unit] || P.unit));
+    if (P.built) chips.push((P.built.how === 'estimate' ? 'built about ' : P.built.how === 'after' ? 'built after ' : P.built.how === 'before' ? 'built before ' : ({ s: 'shipped ', m: 'built or shipped ' })[P.built.basis] || 'built ') + esc(ymd(P.built.date)) + (P.built.how === 'range' && P.built.to && P.built.to !== P.built.date.slice(0, 7) ? '&ndash;' + esc(ymd(P.built.to + '-01')) : ''));
+    if (s.tcOpen === false) {   // details hidden: the counts go on the summary line instead
+      if (nb) chips.push('<span class="pmref-tcalert">!</span> ' + nb + ' problem' + (nb > 1 ? 's' : ''));
+      if (nw) chips.push('<span class="pmref-tag warn">' + nw + ' to check</span>');
+      if (KI) chips.push('<span class="pmref-tag">' + KI.n + ' known issue' + (KI.n === 1 ? '' : 's') + '</span>');
+    }
+    var head = '<div class="pmref-tcbar" role="region" aria-label="Unit details"><div class="pmref-tcfields">' + f + '</div>' + (chips.length ? '<div class="pmref-tcchips">' + chips.join(' &middot; ') + '</div>' : '');
+    if (!any || s.tcOpen === false) return head + '</div>';
+    return head + '<div class="pmref-tcdet" aria-live="polite">' + this.tcDetails(P, E, unit, C, KI) + '</div></div>';
+  };
+  App.prototype.tcDetails = function (P, E, unit, C, KI) {
+    var self = this, s = this.s, DB = this.d.serialdb || {}, out = '';
+    // each section starts folded (owner, 29 Dec 2026): a one-line heading with an inline badge; what the user opens stays open
+    var box = function (id, h, body, cls, force) { var open = force || (s.tcSec || {})[id]; return '<details class="pmref-tcbox' + (cls ? ' ' + cls : '') + '" data-sec="' + id + '"' + (open ? ' open' : '') + '><summary class="pmref-tch">' + h + '</summary><div class="pmref-tcbody">' + body + '</div></details>'; };
+    var sum = function (t) { return t ? ' <span class="pmref-tcsum">' + t + '</span>' : ''; };
+    // 1. the serial
+    if (P.x) {
+      var rec = '';
+      var pickPre = function (L) { return '<div class="pmref-tcpick">' + L.map(function (pre) { return '<button type="button" class="pmref-seg pmref-tcpre" data-ser="' + esc(pre + s.tcSer.replace(/\D/g, '').replace(/^0+/, '')) + '">' + esc(pre) + ' &middot; ' + esc(UNITNAME[PREUNIT(pre) || (DB.units[pre] || {}).u] || '') + '</button>'; }).join(' ') + '</div>'; };
+      var pickUnit = '<div class="pmref-tcpick">' + ['promax', 'proone', 'viso', 'prox', 'prosensor'].map(function (u) { return '<button type="button" class="pmref-seg pmref-tcunitpick" data-u="' + u + '">' + esc(UNITNAME[u]) + '</button>'; }).join(' ') + '</div>';
+      if (P.matches && !P.matches.length && P.near && P.near.length > 1) rec = '<div>This number is not inside a serial range in our records, but it is close to these. Which one is it? (Or add the letters from the label.)</div>' + pickPre(P.near);
+      else if (P.matches && P.matches.length > 1) rec = '<div>This number matches more than one unit in our records. Which one?</div><div class="pmref-tcpick">' + P.matches.map(function (pre) { return '<button type="button" class="pmref-seg pmref-tcpre" data-ser="' + esc(pre + s.tcSer.replace(/\D/g, '').replace(/^0+/, '')) + '">' + esc(pre) + ' &middot; ' + esc(UNITNAME[PREUNIT(pre) || (DB.units[pre] || {}).u] || '') + '</button>'; }).join(' ') + '</div>';
+      else if (P.matches && !P.matches.length) rec = '<div>This number is not in our records (they start in 2019). Add the letters from the label, or tell the app which unit it is:</div>' + pickUnit;
+      else if (!P.pre) rec = '<div class="pmref-small pmref-muted">Type the serial as printed (letters first if you have them).</div>';
+      else if (!DB.units) rec = '<div class="pmref-small pmref-muted">The sales records are not in this copy of the app.</div>';
+      else if (P.rec && P.rec.none) rec = '<div class="pmref-small pmref-muted">No ' + esc(P.pre) + ' serials in our records.</div>';
+      else if (P.rec) {
+        var b = P.built, R = P.rec, rg = function (g) { return esc(P.pre + g[0]) + ' to ' + esc(P.pre + g[1]); }, mon = function (g) { return g[2] === g[3] ? esc(ymd(g[2] + '-01')) : esc(ymd(g[2] + '-01')) + ' to ' + esc(ymd(g[3] + '-01')); };
+        if (P.fromDigits) rec += '<div class="pmref-small">' + (P.nearOnly ? 'The number is close to the ' + esc(P.pre) + ' serials in our records (not inside a range), so it is read as <b>' + esc(P.x) + '</b>. Check the letters on the label.' : 'The number falls in a ' + esc(P.pre) + ' serial range in our records, so it is read as <b>' + esc(P.x) + '</b>.') + '</div>';
+        var BAS = { b: ['Built', 'were built'], s: ['Shipped', 'were shipped (built that month or a little before)'], m: ['Built or shipped', 'were built or shipped'] };
+        if (b && b.how === 'range') { var bb = BAS[b.basis] || BAS.b; rec += '<div><b>' + bb[0] + ':</b> ' + mon(R.range) + '</div><div class="pmref-small pmref-muted">Serials ' + rg(R.range) + ' in our records (' + R.range[4] + ' units) ' + bb[1] + ' ' + (R.range[2] === R.range[3] ? 'that month' : 'in that period') + '.' + (b.basis !== 'b' ? ' Where we only have a ship date, the build was that month or earlier.' : '') + '</div>'; }
+        else if (b && b.how === 'estimate') rec += '<div><b>Estimated build:</b> ' + (b.span > 548 ? 'between ' + esc(ymd(R.lo[3] + '-01')) + ' and ' + esc(ymd(R.hi[2] + '-01')) : 'about ' + esc(ymd(b.date))) + '<div class="pmref-small pmref-muted">Estimate: between the nearest serial ranges in our records, ' + rg(R.lo) + ' (built ' + mon(R.lo) + ') and ' + rg(R.hi) + ' (built ' + mon(R.hi) + ').</div></div>';
+        else if (b && b.how === 'after') rec += '<div><b>Newer than our records:</b> built after ' + esc(ymd(b.date)) + '<div class="pmref-small pmref-muted">The newest ' + esc(P.pre) + ' range in our records ends at ' + esc(P.pre + R.lo[1]) + '. Records exported ' + esc((DB.export || '').slice(0, 10)) + '.</div></div>';
+        else if (b && b.how === 'before') rec += '<div><b>Older than our records:</b> built before ' + esc(ymd(b.date)) + '<div class="pmref-small pmref-muted">Our ' + esc(P.pre) + ' records start in ' + esc(ymd((R.first || '') + '-01')) + '; the bulletin notes below may say more.</div></div>';
+        if (R.models && R.models.length) rec += '<div class="pmref-small">Models in ' + (b && b.how === 'range' ? 'this range' : 'the nearest ranges') + ': ' + esc(R.models.join(', ')) + '.' + (P.guess && P.guess.length > 1 ? ' Pick the model above if you know it.' : '') + '</div>';
+      }
+      var bs = P.built ? (P.built.how === 'estimate' ? 'built about ' : P.built.how === 'after' ? 'built after ' : P.built.how === 'before' ? 'built before ' : ({ s: 'shipped ', m: 'built or shipped ' })[P.built.basis] || 'built ') + esc(ymd(P.built.date)) + (P.built.how === 'range' && P.built.to && P.built.to !== P.built.date.slice(0, 7) ? '&ndash;' + esc(ymd(P.built.to + '-01')) : '') : '';
+      var pickOne = P.matches && (P.matches.length > 1 || (!P.matches.length));
+      out += box('serial', 'Serial ' + esc(P.x) + (pickOne ? ' <span class="pmref-tag warn">&#9888; pick the unit</span>' : sum(bs)), rec + (P.pre ? '<details class="pmref-tcmore"><summary>From the bulletins and parts manuals</summary>' + this.serialResult('', P.x) + '</details>' : ''), '', pickOne);
+    }
+    // 2. compatibility
+    var nb = C.filter(function (c) { return c.lv === 'bad'; }).length, nw = C.filter(function (c) { return c.lv === 'warn'; }).length;
+    var cbadge = (nb ? ' <span class="pmref-tcalert" title="' + nb + ' compatibility problem' + (nb > 1 ? 's' : '') + '" aria-label="' + nb + ' compatibility problem' + (nb > 1 ? 's' : '') + '">!</span> <span class="pmref-tcbadn">' + nb + ' problem' + (nb > 1 ? 's' : '') + '</span>' : '') +
+      (nw ? ' <span class="pmref-tag warn">&#9888; ' + nw + ' to check</span>' : '') + (!nb && !nw ? ' <span class="pmref-tag ok">&#10004; all listed</span>' : '');
+    if (C.length) out += box('compat', 'Compatibility' + cbadge, '<ul class="pmref-tcchk">' + C.map(function (c) { return '<li class="pmref-tc-' + c.lv + '"><span class="pmref-tcico" aria-hidden="true">' + (c.lv === 'bad' ? '&#10006;' : c.lv === 'warn' ? '&#9888;' : '&#10004;') + '</span><span class="pmref-vh">' + (c.lv === 'bad' ? 'Problem: ' : c.lv === 'warn' ? 'Check: ' : 'OK: ') + '</span>' + c.t + '</li>'; }).join('') + '</ul>' +
+      '<div class="pmref-small">The full tables: <a href="#" class="pmref-helpgo" data-tab="grid">Support grid</a> (versions against Romexis and operating systems).</div>', C.some(function (c) { return c.lv === 'bad'; }) ? 'pmref-tcbad' : '');
+    // 3. the version: team banner, known issues with the fix, components
+    var vP = unit === 'viso' ? 'viso' : s.prod === 'rx' ? 'rx' : 'pm', vv = vP === 'viso' ? s.tcVi : vP === 'rx' ? s.tcRx : s.tcIp;
+    if (vv) {
+      var ban = vP === 'viso' ? this.vflagBanner('viso', vv, (this.vk[vv] || {}).team) : vP === 'rx' ? this.vflagBanner('rx', vv) : this.vflagBanner('pm', vv, (this.pk[vv] || {}).team);
+      if (ban) {
+        var FL = vP === 'viso' ? this.vflags('viso', vv, (this.vk[vv] || {}).team) : vP === 'rx' ? this.vflags('rx', vv) : this.vflags('pm', vv, (this.pk[vv] || {}).team);
+        var lv = FL.some(function (x) { return x.level === 'avoid'; }) ? 'bad' : FL.some(function (x) { return x.level === 'warn'; }) ? 'warn' : '';
+        out += box('team', 'Team warning' + (lv === 'bad' ? ' <span class="pmref-tcalert">!</span>' : lv === 'warn' ? ' <span class="pmref-tag warn">&#9888;</span>' : ' <span class="pmref-tag">note</span>') + sum(esc(FL.map(function (x) { return x.title; }).join('; '))), ban);
+      }
+      if (KI) out += box('issues', 'Known issues in ' + KI.v + ' <span class="pmref-count">' + KI.n + '</span>', (KI.html || '<div class="pmref-small pmref-muted">No known issues or quality notifications listed for this version and unit.</div>') + (KI.later || ''));
+      var comp = this.tcComponents(unit); if (comp) out += box('comp', 'Components in ' + (vP === 'viso' ? this.visolink(vv) : this.vlink(vv)), comp);
+    }
+    // 4. what shipped at that time
+    var era = [];
+    if (E.ptGuess) era.push('<li><b>' + (unit === 'viso' ? 'Touch screen' : 'ProTouch') + ' at delivery:</b> ' + (E.ptGuess.v1 ? '<span class="pmref-tag warn">&#9888; could be ProTouch 1</span> ' : '') + esc(E.ptGuess.label) + '. ' + esc(E.ptGuess.note) + ' Retrofits since then only go newer: the type label on the back of the screen is the sure way. Pick it above if you know.</li>');
+    if (E.recoGuess) {
+      var g = E.recoGuess, recs = (DB.reco || []).filter(function (r) { return r[2] === 'Reco PC' && P.built && r[6] <= P.built.date && r[7] >= P.built.date; });
+      var cf = function (c) { return c ? ' ' + esc(c.name) + (c.order ? ' (part ' + esc(c.order) + ')' : '') : ''; };
+      if (g.data) era.push('<li><b>Reco PC:</b> probably ' + esc(g.name) + (g.alt ? ', or ' + esc(g.alt.name) : '') + '. In our records, ' + g.n + (g.alt ? ' and ' + g.na : '') + ' of the ' + g.tot + ' ' + esc(g.models.join(' / ')) + ' units shipped ' + esc(g.q) + ' were paired with ' + (g.alt ? 'these' : 'it') + ' (Reco PC linked to the unit in Salesforce, or on the same site within 60 days).</li>');
+      else era.push('<li><b>Reco PC:</b> probably ' + esc(g.name) + cf(g.cfg) + (g.alt ? ' or the ' + esc(g.alt.name) + cf(g.altCfg) + ' before it (built within 3 months of the ' + esc(g.name.replace(/^Dell (Precision |Pro Max Tower )?/, '')) + ' release; our Reco PCs follow the Finnish release with a lag)' : '') + '. From the Reco PC release dates in the bulletins' + (g.cfg ? '; the configuration is the one listed for ' + esc(this.tcModel(P)) : (this.tcModel(P) ? '' : '; pick the model above to see which configuration')) + '.' +
+        (recs.length ? '<div class="pmref-small pmref-muted">Our records show these Reco PC models in their main shipping window then: ' + recs.map(function (r) { return esc((r[0] + ' ' + r[1]).trim()); }).join(', ') + '.</div>' : '') + '</li>');
+    }
+    var es = [E.ptGuess ? E.ptGuess.label : '', E.recoGuess ? E.recoGuess.name.replace(/^Dell (Precision |Pro Max Tower )?/, '') + (E.recoGuess.cfg && E.recoGuess.cfg.name ? ' ' + E.recoGuess.cfg.name : '') + (E.recoGuess.alt ? ' or ' + E.recoGuess.alt.name.replace(/^Dell (Precision |Pro Max Tower )?/, '') : '') : ''].filter(Boolean).join(' &middot; ');
+    if (era.length) out += box('era', 'What shipped with it (estimates)' + sum(esc(es).replace(/&amp;middot;/g, '&middot;')), '<ul class="pmref-ul">' + era.join('') + '</ul>');
+    return out || '<div class="pmref-small pmref-muted">Enter the serial number, or pick the unit and the versions on site.</div>';
+  };
+  App.prototype.bindTc = function () {
+    var self = this, r = this.root, s = this.s;
+    var bar = r.querySelector('.pmref-tcbar'); if (!bar) return;
+    var setModel = function (P) {   // the model (picked or guessed) sets the How To / parts / reference filters
+      var k = self.tcKey(P), m = self.tcModel(P), u = P.unit || s.u;
+      if (u === 'promax' && k) { s.htmodel = s.htmodel || {}; s.htmodel.promax = k; self.store('pmref-htmodel', s.htmodel); }
+      if (u === 'viso' && k) { s.model = k; s.partmodel = k; }
+    };
+    var apply = function (keepFocus) {   // the serial decides the unit: switch to it and to its model
+      var P = self.tcParse();
+      if (P.unit && P.unit !== s.u && PRODOF[P.unit]) { s.u = P.unit; s.prod = PRODOF[P.unit]; if (s.prod === 'pm') s.unit = P.unit; }
+      if (P.unit) { setModel(P); s.help = false; s.sys = false; }
+      self.render();
+      if (keepFocus) { var i = self.root.querySelector('.pmref-tcser'); if (i) { i.focus(); var n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) { /* not a text input */ } } }
+    };
+    var inp = bar.querySelector('.pmref-tcser'), t = null;
+    if (inp) {
+      inp.oninput = function () { s.tcSer = inp.value; s.tcModel = s.tcPt = s.tcReco = ''; clearTimeout(t); t = setTimeout(function () { apply(true); }, 700); };
+      inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); s.tcSer = inp.value; apply(true); } };
+    }
+    var go2 = bar.querySelector('.pmref-tcgo'); if (go2) go2.onclick = function () { clearTimeout(t); if (inp) s.tcSer = inp.value; apply(true); };
+    Array.prototype.forEach.call(bar.querySelectorAll('.pmref-tcunitpick'), function (b) { b.onclick = function () { var u = b.getAttribute('data-u'); s.u = u; s.prod = PRODOF[u]; if (s.prod === 'pm') s.unit = u; s.help = false; s.sys = false; self.render(); }; });
+    Array.prototype.forEach.call(bar.querySelectorAll('.pmref-tcsel'), function (sel) {
+      sel.onchange = function () {
+        var k = sel.getAttribute('data-k'); s[k] = sel.value;
+        // the version picked is also opened on the version tabs and as the "from" version of the upgrade planner
+        if (k === 'tcIp' && sel.value) { s.v = sel.value; s.from = sel.value; }
+        if (k === 'tcVi' && sel.value) { s.vv = sel.value; s.vfrom = sel.value; }
+        if (k === 'tcRx' && sel.value) { s.rv = sel.value; s.rfrom = sel.value; }
+        if (k === 'tcModel') { s.tcReco = ''; setModel(self.tcParse()); }
+        if (s.tcOpen === false) s.tcOpen = true;
+        self.render();
+      };
+    });
+    Array.prototype.forEach.call(bar.querySelectorAll('.pmref-tcpre'), function (b) { b.onclick = function () { s.tcSer = b.getAttribute('data-ser'); apply(false); }; });
+    Array.prototype.forEach.call(bar.querySelectorAll('details.pmref-tcbox'), function (d) { d.addEventListener('toggle', function () { s.tcSec = s.tcSec || {}; s.tcSec[d.getAttribute('data-sec')] = d.open; }); });
+    var o = bar.querySelector('.pmref-tcopen'); if (o) o.onclick = function () { s.tcOpen = s.tcOpen === false; self.render(); };
+    var rs = bar.querySelector('.pmref-tcreset'); if (rs) rs.onclick = function () {
+      s.tcSer = s.tcIp = s.tcVi = s.tcRx = s.tcOs = s.tcPt = s.tcReco = s.tcModel = ''; s.tcOpen = true; s.partmodel = '';
+      if (s.htmodel) { s.htmodel.promax = 'all'; self.store('pmref-htmodel', s.htmodel); } s.model = 'all';
+      s.sys = false; s.help = true; self.render(); self.root.scrollIntoView({ behavior: 'smooth' });
+    };
+  };
+  App.prototype.viewSymptom = function () {
+    var self = this, s = this.s, L = (this.d.symptoms || {})[s.u] || [], R = this.d.ref || {}, C = (R.codes || {})[s.prod === 'pm' ? s.u : s.prod];
+    var lnk = function (x) {
+      return '<a href="#" class="pmref-symgo" data-it="' + esc(JSON.stringify(x.it)) + '">' + esc(x.t) + '</a>' +
+        (x.note ? ' <span class="pmref-small pmref-muted">(' + esc(x.note) + ')</span>' : '') +
+        (x.other ? ' <span class="pmref-tag" title="Opens the ' + esc(UNITNAME[x.other] || x.other) + ' tab">' + esc(UNITNAME[x.other] || x.other) + ' tab</span>' : '') +
+        (x.boards && x.boards.length ? '<div class="pmref-small pmref-symboards"><span class="pmref-muted">Boards these codes name:</span> ' + x.boards.map(function (b) { return '<a href="#" class="pmref-symgo" data-it="' + esc(JSON.stringify(b.it)) + '">' + esc(b.t) + '</a>'; }).join(' &middot; ') + '</div>' : '');
+    };
+    // cards or a list of fold-open headings, the user's choice (remembered on this computer); symptoms are A-Z
+    var mode = this.store('pmref-symview') === 'list' ? 'list' : 'cards';
+    var card = function (y) {
+      var tx = (y.title + ' ' + y.words + ' ' + y.look.map(function (x) { return x.t; }).join(' ')).toLowerCase();
+      var body = '<div class="pmref-small pmref-muted">Look here, in this order:</div><ol class="pmref-htlist pmref-symlist">' + y.look.map(function (x) { return '<li>' + lnk(x) + '</li>'; }).join('') + '</ol>';
+      var head = '<section class="pmref-symcard ' + (mode === 'list' ? 'pmref-symrow' : 'pmref-card') + (s.symFocus === y.id ? ' pmref-flash' : '') + '" id="sym-' + esc(y.id) + '" data-text="' + esc(tx) + '">';
+      if (mode === 'cards') return head + '<h4 class="pmref-symh">' + esc(y.title) + '</h4>' + body + '</section>';
+      var open = s.symFocus === y.id;
+      return head + '<h4 class="pmref-symh"><button type="button" class="pmref-symtog" aria-expanded="' + open + '" aria-controls="symb-' + esc(y.id) + '"><span class="pmref-symarr" aria-hidden="true">' + (open ? '&#9662;' : '&#9656;') + '</span> ' + esc(y.title) + '</button></h4>' +
+        '<div class="pmref-symbody" id="symb-' + esc(y.id) + '"' + (open ? '' : ' hidden') + '>' + body + '</div></section>';
+    };
+    var viewSel = '<div class="pmref-field"><span>Show as</span><div class="pmref-segs" role="group" aria-label="Show symptoms as">' + [['cards', 'Cards'], ['list', 'List']].map(function (m) {
+      return '<button type="button" class="pmref-seg pmref-symview' + (m[0] === mode ? ' on' : '') + '" data-mode="' + m[0] + '" aria-pressed="' + (m[0] === mode) + '">' + m[1] + '</button>'; }).join('') + '</div></div>';
+    return '<section><h3 data-fold="symintro">Something is wrong: start from what you see</h3>' +
+      '<div class="pmref-small">Pick the symptom closest to what the office reports. Each one lists where to look, in order: the guides, error-code groups, boards and reference facts for this unit. The steps and facts are on the linked pages, each with its source.</div>' +
+      (C ? '<div class="pmref-controls" style="margin:10px 0 4px"><label class="pmref-field"><span>Have a code?</span><input type="search" class="pmref-symcode" placeholder="Type it, e.g. ' + esc((C.rows[Math.min(5, C.rows.length - 1)] || {}).code || '') + ', then Enter" aria-label="Look up an error or help code"></label></div>' : '') +
+      '<div class="pmref-controls" style="margin:4px 0 0"><label class="pmref-field"><span>Filter symptoms</span><input type="search" class="pmref-symq" placeholder="a word, e.g. dark, noise, network" aria-label="Filter the symptoms"></label>' + viewSel + '</div></section>' +
+      '<div class="' + (mode === 'list' ? 'pmref-symlistv' : 'pmref-symgrid') + '">' + L.map(card).join('') + '</div>' +
+      '<div class="pmref-small pmref-muted pmref-symnone" hidden>No symptom matches. Try the search box at the top: it searches every guide, code, part and manual page.</div>';
+  };
+  App.prototype.bindSymptom = function () {
+    var self = this, r = this.root, s = this.s;
+    Array.prototype.forEach.call(r.querySelectorAll('.pmref-symgo'), function (a) {
+      a.onclick = function (e) { e.preventDefault(); var it; try { it = JSON.parse(a.getAttribute('data-it')); } catch (x) { return; } if (it.k === 'ref' || it.k === 'ht') self.addRecent(it); self.goItem(it); };
+    });
+    var q = r.querySelector('.pmref-symq');
+    var setOpen = function (sec, open) {
+      var b = sec.querySelector('.pmref-symtog'), body = sec.querySelector('.pmref-symbody'); if (!b || !body) return;
+      b.setAttribute('aria-expanded', open ? 'true' : 'false'); body.hidden = !open;
+      var a = b.querySelector('.pmref-symarr'); if (a) a.innerHTML = open ? '&#9662;' : '&#9656;';
+    };
+    Array.prototype.forEach.call(r.querySelectorAll('.pmref-symtog'), function (b) {
+      b.onclick = function () { setOpen(b.closest('.pmref-symcard'), b.getAttribute('aria-expanded') !== 'true'); };
+    });
+    Array.prototype.forEach.call(r.querySelectorAll('.pmref-symview'), function (b) {
+      b.onclick = function () { self.store('pmref-symview', b.getAttribute('data-mode')); self.render(); };
+    });
+    if (q) q.oninput = function () {
+      var t = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean), n = 0;
+      Array.prototype.forEach.call(r.querySelectorAll('.pmref-symcard'), function (c) {
+        var ok = t.every(function (w) { return c.getAttribute('data-text').indexOf(w) >= 0; }); c.style.display = ok ? '' : 'none'; if (ok) n++;
+        setOpen(c, ok && t.length > 0);   // list view: matches open while filtering, all fold again when the box is cleared
+      });
+      var none = r.querySelector('.pmref-symnone'); if (none) none.hidden = n > 0;
+    };
+    var cq = r.querySelector('.pmref-symcode'), C = ((this.d.ref || {}).codes || {})[s.prod === 'pm' ? s.u : s.prod];
+    if (cq && C) cq.onkeydown = function (e) { if (e.key === 'Enter' && cq.value.trim()) { var t = C.title || 'Error & help codes'; self.goItem({ u: s.u, tab: 'ref', k: 'ref', id: t, t: t, code: cq.value.trim() }); } };
+    if (s.symFocus) { var el = r.querySelector('#sym-' + s.symFocus); s.symFocus = ''; if (el) setTimeout(function () { el.scrollIntoView({ block: 'center' }); }, 30); }
+  };
   function tabTip(k, prod) {
     if (prod === 'reco') return { version: 'Reco PC models and their specifications', upgrade: 'Check whether a Reco PC model can run a given Imaging Package', matrix: 'At a glance: which Reco PC models support which Imaging Packages' }[k] || TIPS[k] || '';
     return TIPS[k] || '';
@@ -2258,6 +2937,8 @@
     } else if (k === 'ref' || k === 'eref') {
       var R = (k === 'ref' ? this.d.ref.units : this.d.ref.eunits) || {}, secs = (R[s.prod === 'pm' ? s.u : s.prod] || []).slice().sort(function (a, b) { return (a.t || '').localeCompare(b.t || ''); });
       out = li(secs.slice(0, 14).map(function (x) { return esc(x.t || x.title || ''); }).filter(Boolean)) + (secs.length > 14 ? '<div class="pmref-muted">and ' + (secs.length - 14) + ' more</div>' : '');
+    } else if (k === 'symptom') {
+      out = li(((this.d.symptoms || {})[s.u] || []).map(function (y) { return esc(y.title); }));
     } else if (k === 'parts') {
       var P = (this.d.parts || {})[s.u], c2 = {};
       if (P) P.rows.forEach(function (r) { if (r.top) c2[r.category] = (c2[r.category] || 0) + 1; });
@@ -2515,8 +3196,14 @@
     if (it.k === 'ht') {
       s.htKey = s.u + it.tab; s.hts = []; s.htctx = null;
       if (it.id.indexOf('pg:') === 0) { s.htp = ''; s.htpg = it.id.slice(3); } else { s.htpg = ''; s.htp = it.id.slice(2); }
-    } else if (it.k === 'ref') { s.erefFocus = it.id; if (it.code != null) { s.codeq = it.code; s.codeKey = s.prod === 'pm' ? s.u : s.prod; } if (it.board) s.atlFocus = it.board; }
+    } else if (it.k === 'ref') {
+      s.erefFocus = it.id; if (it.code != null) { s.codeq = it.code; s.codecat = ''; s.codeKey = s.prod === 'pm' ? s.u : s.prod; } if (it.board) s.atlFocus = it.board;
+      if (it.cat != null && it.code == null) { s.codeq = ''; s.codecat = it.cat; s.codeKey = s.prod === 'pm' ? s.u : s.prod; }   // a code group (By symptom)
+    }
+    else if (it.k === 'sym') { s.symFocus = it.id; }
     else if (it.k === 'part') { s.partq = it.id; s.partcat = ''; s.partarea = ''; s.partmodel = ''; s.partnip = true; }
+    else if (it.k === 'ver') { if (it.vk === 'v') s.v = it.v; else if (it.vk === 'vv') s.vv = it.v; else s.rv = it.v; s.vfind = (it.q || '').slice(0, 60).toLowerCase(); }
+    else if (it.k === 'hist') { s.histq = (it.q || '').slice(0, 50); }
     this.s.gq = ''; this.render();
     if (it.k !== 'ref') try { this.root.scrollIntoView({ behavior: 'auto' }); } catch (e) { /* preview */ }
   };
@@ -2527,63 +3214,198 @@
     var tlab = function (t) { return (tabs.filter(function (x) { return x[0] === t; })[0] || [t, t])[1]; };
     var favs = (this.store('pmref-favs') || []).filter(function (f) { return f.u === s.u; }).map(function (f) { f.tl = tlab(f.tab); return f; });
     var rec = (this.store('pmref-recent') || []).filter(function (f) { return f.u === s.u && !(cur && f.id === cur.id && f.tab === cur.tab) && !favs.some(function (g) { return g.id === f.id && g.tab === f.tab; }); }).slice(0, 6).map(function (f) { f.tl = tlab(f.tab); return f; });
-    if (part === 'search') return '<div class="pmref-xbar pmref-xbar-top"><div class="pmref-xsearch"><input type="search" class="pmref-gsearch" placeholder="Search everything for ' + esc(ul) + '  (press /)" value="' + esc(s.gq || '') + '" aria-label="Search everything for ' + esc(ul) + '"><div class="pmref-gres" hidden></div></div></div>';
+    if (part === 'search') {
+      var sc = s.gscope || 'unit', ph = sc === 'all' ? 'Search all units and every document' : sc === 'tab' ? 'Search ' + tl + ' (' + ul + ')' : 'Search everything for ' + ul;
+      return '<div class="pmref-xbar pmref-xbar-top"><div class="pmref-xsearch"><div class="pmref-gsrow"><select class="pmref-gscope" aria-label="Where to search" title="Where to search">' +
+        [['tab', 'This tab: ' + tl], ['unit', ul + ': everything'], ['all', 'All units']].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === sc ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') +
+        '</select><input type="search" class="pmref-gsearch" placeholder="' + esc(ph) + '  (press /)" value="' + esc(s.gq || '') + '" aria-label="' + esc(ph) + '"></div><div class="pmref-gres" hidden></div></div></div>';
+    }
     return '<div class="pmref-xbar">' +
 
       '<div class="pmref-hnav"><button type="button" class="pmref-hback" title="Back" aria-label="Back">&larr;</button><details class="pmref-hlist"><summary title="Recent pages" aria-label="Recent pages">&#9662;</summary><div class="pmref-hlistpop"><div class="pmref-small pmref-muted">Recent pages</div><ol></ol></div></details><button type="button" class="pmref-hfwd" title="Forward" aria-label="Forward">&rarr;</button></div>' +
       '<div class="pmref-crumb" aria-label="You are here">' + esc(ul) + ' &rsaquo; ' + esc(tl) + (cur ? ' &rsaquo; <b>' + esc(cur.t) + '</b> <button type="button" class="pmref-favbtn' + (this.isFav(cur) ? ' on' : '') + '" data-it="' + esc(JSON.stringify(cur)) + '" aria-pressed="' + (this.isFav(cur) ? 'true' : 'false') + '" title="Favourite">' + (this.isFav(cur) ? '&#9733; Favourite' : '&#9734; Add to favourites') + '</button>' : '') + '</div>' +
+      (this.store('pmref-starthint') ? '' : '<div class="pmref-peekhint pmref-starthint" role="note"><span aria-hidden="true">\u2605</span> New to PURA? <a href="#" class="pmref-gohelp">Start here</a>: where everything is, in two minutes. <button type="button" class="pmref-starthint-x" title="Hide this tip">Got it</button></div>') +
       (this.store('pmref-peekhint') ? '' : '<div class="pmref-peekhint" role="note"><span aria-hidden="true">\u24D8</span> Tip: right-click a tab, guide, procedure or article to preview it without opening it. <button type="button" class="pmref-peekhint-x" title="Hide this tip">Got it</button></div>') +
       (favs.length || rec.length ? '<div class="pmref-xchips">' + (favs.length ? '<span class="pmref-xlab">Favourites</span>' + favs.map(function (f) { return chip(f, true); }).join('') : '') +
         (rec.length ? '<span class="pmref-xlab">Recent</span>' + rec.map(function (f) { return chip(f); }).join('') : '') + '</div>' : '') +
       '</div>';
   };
-  App.prototype.gIndex = function () { // every searchable thing for the current unit, built once per unit
-    var self = this, s = this.s, key = s.prod === 'pm' ? s.u : s.prod;
-    this._gidx = this._gidx || {}; if (this._gidx[s.u]) return this._gidx[s.u];
-    var H = this.d.howto || {}, PG = H.pages || {}, R = this.d.ref || {}, P = (this.d.parts || {})[s.u], out = [];
-    var add = function (tab, t, sub, x, it) { out.push({ tab: tab, t: t, sub: sub, x: (t + ' ' + (sub || '') + ' ' + (x || '')).toLowerCase(), it: it }); };
+  var TLAB = { symptom: 'By symptom', version: 'Version lookup', history: 'Issue history', qn: 'Quality notices', hardware: 'Hardware & serials', parts: 'Spare parts', ref: 'Reference', howto: 'How To', enduser: 'End user steps', eref: 'End user reference', docs: 'Inside the documents' };
+  App.prototype.gIndex = function () { return this.gIndexFor(this.s.u); };
+  App.prototype.gIndexFor = function (u) { // every searchable thing for one unit, built once per unit
+    var self = this, prod = PRODOF[u], key = prod === 'pm' ? u : prod;
+    this._gidx = this._gidx || {}; if (this._gidx[u]) return this._gidx[u];
+    var D = this.d, H = D.howto || {}, PG = H.pages || {}, R = D.ref || {}, P = (D.parts || {})[u], out = [];
+    var add = function (tab, t, sub, x, it, k) { it.u = u; out.push({ u: u, tab: tab, t: t, sub: sub, x: (t + ' ' + (sub || '') + ' ' + (x || '')).toLowerCase(), it: it, key: k || (u + '|' + tab + '|' + t) }); };
     var txt = function (o) { var a = []; (function walk(v) { if (v == null) return; if (typeof v === 'string') a.push(v); else if (typeof v === 'number') a.push(String(v)); else if (Array.isArray(v)) v.forEach(walk); else if (typeof v === 'object') Object.keys(v).forEach(function (k) { if (k !== 'd' && k !== 'p' && k !== 'kind') walk(v[k]); }); })(o); return a.join(' '); };
+    var short = function (t, n) { t = String(t || ''); return t.length > (n || 110) ? t.slice(0, (n || 110) - 1).replace(/\s+\S*$/, '') + '…' : t; };
     var seenPg = {};
-    (H.procs[s.u] || []).forEach(function (p) {
-      var tab = GUCAT[p.cat] ? 'enduser' : 'howto';
-      var st = (p.stages || []).map(function (id) { var g = PG[typeof id === 'string' ? id : (id && id.id)]; return g ? g.title : ''; }).join(' ');
-      add(tab, p.title, p.cat, [p.applies, p.purpose, st].join(' '), { u: s.u, tab: tab, k: 'ht', id: 'p:' + p.id, t: p.title });
+    // sub-articles (p.parent): the main procedure is also found by their words, and they rank below it (gSearch, e.par)
+    var UP = (H.procs || {})[u] || [], PT = {}, stx = function (p) { return (p.stages || []).map(function (id) { var g = PG[typeof id === 'string' ? id : (id && (id.page || id.id))]; return g ? g.title : ''; }).join(' '); };
+    UP.forEach(function (p) { PT[p.id] = p; });
+    var kidTx = {}, pgPar = {}, pgMain = {};
+    UP.forEach(function (p) {
+      var ids = self.htFlat(p).map(function (e) { return e.page; });
+      if (p.parent && PT[p.parent]) { kidTx[p.parent] = (kidTx[p.parent] || '') + ' ' + p.title + ' ' + (p.applies || '') + ' ' + stx(p); ids.forEach(function (i) { pgPar[i] = pgPar[i] || p.parent; }); }
+      else ids.forEach(function (i) { pgMain[i] = 1; });
+    });
+    UP.forEach(function (p) {
+      var tab = GUCAT[p.cat] ? 'enduser' : 'howto', par = p.parent && PT[p.parent];
+      add(tab, p.title, par ? 'Part of: ' + par.title : p.cat, [p.applies, p.purpose, stx(p), kidTx[p.id] || ''].join(' '), { tab: tab, k: 'ht', id: 'p:' + p.id, t: p.title });
+      if (par) out[out.length - 1].par = 'p:' + par.id;
     });
     Object.keys(PG).forEach(function (id) {
-      var g = PG[id]; if (g.unit && g.unit !== s.u) return; if (!g.unit) return; if (seenPg[id]) return; seenPg[id] = 1;
-      add('howto', (g.area && g.kind !== 'cal' ? g.area + ': ' : '') + g.title, g.where || g.kind || '', txt([g.summary, g.steps, g.tools, g.note, g.guide ? g.guide.blocks.map(function (b) { return [b.t || '', (b.subs || []).map(function (q) { return q[0]; }).join(' '), (b.more || []).join(' ')].join(' '); }).join(' ') : '']), { u: s.u, tab: 'howto', k: 'ht', id: 'pg:' + id, t: g.title });
+      var g = PG[id]; if (!g.unit || g.unit !== u) return; if (seenPg[id]) return; seenPg[id] = 1;
+      add('howto', (g.area && g.kind !== 'cal' ? g.area + ': ' : '') + g.title, g.where || g.kind || '', txt([g.summary, g.steps, g.tools, g.note, g.guide ? g.guide.blocks.map(function (b) { return [b.t || '', (b.subs || []).map(function (q) { return q[0]; }).join(' '), (b.more || []).join(' ')].join(' '); }).join(' ') : '']), { tab: 'howto', k: 'ht', id: 'pg:' + id, t: g.title });
+      if (pgPar[id] && !pgMain[id]) out[out.length - 1].par = 'p:' + pgPar[id];   // a page only a sub-article uses ranks below the main procedure too
+    });
+    ((D.symptoms || {})[u] || []).forEach(function (y) {   // By symptom: found by the office's own words
+      add('symptom', y.title, 'By symptom', y.words + ' ' + y.look.map(function (x) { return x.t; }).join(' '), { tab: 'symptom', k: 'sym', id: y.id, t: y.title });
     });
     ((R.units || {})[key] || []).forEach(function (c) {
       if (c.kind === 'atlas') {
-        add('ref', c.t, 'Reference', '', { u: s.u, tab: 'ref', k: 'ref', id: c.t, t: c.t });
+        add('ref', c.t, 'Reference', '', { tab: 'ref', k: 'ref', id: c.t, t: c.t });
         ((c.versions || [])[0] || { boards: [] }).boards.forEach(function (b) {
-          add('ref', b.name, 'Board Atlas, PCB ' + b.pcb + (b.pn ? ', ' + b.pn : ''), txt(b.rows), { u: s.u, tab: 'ref', k: 'ref', id: c.t, board: b.id, t: b.name });
+          add('ref', b.name, 'Board Atlas, PCB ' + b.pcb + (b.pn ? ', ' + b.pn : ''), txt(b.rows), { tab: 'ref', k: 'ref', id: c.t, board: b.id, t: b.name });
         });
-      } else add('ref', c.t, 'Reference', txt(c), { u: s.u, tab: 'ref', k: 'ref', id: c.t, t: c.t });
+      } else add('ref', c.t, 'Reference', txt(c), { tab: 'ref', k: 'ref', id: c.t, t: c.t });
     });
-    ((R.eunits || {})[key] || []).forEach(function (c) { add('eref', c.t, 'End user reference', txt(c), { u: s.u, tab: 'eref', k: 'ref', id: c.t, t: c.t }); });
+    ((R.eunits || {})[key] || []).forEach(function (c) { add('eref', c.t, 'End user reference', txt(c), { tab: 'eref', k: 'ref', id: c.t, t: c.t }); });
     var C = (R.codes || {})[key];
-    if (C) C.rows.forEach(function (r) { add('ref', r.code + ' ' + (r.text || '').slice(0, 80), (C.title || 'Error & help codes'), [r.sub, r.cat, r.text, r.fix].join(' '), { u: s.u, tab: 'ref', k: 'ref', id: C.title || 'Error & help codes', code: r.code, t: r.code + ' ' + (r.text || '').slice(0, 40) }); });
-    if (P) P.rows.forEach(function (r) { add('parts', r.pn + ' ' + r.name, r.category || 'Spare parts', [(r.refurbs || []).join(' '), r.location, r.models].join(' '), { u: s.u, tab: 'parts', k: 'part', id: r.pn, t: r.pn + ' ' + r.name }); });
-    return (this._gidx[s.u] = out);
+    if (C) C.rows.forEach(function (r) { add('ref', r.code + ' ' + (r.text || '').slice(0, 80), (C.title || 'Error & help codes'), [r.sub, r.cat, r.text, r.fix].join(' '), { tab: 'ref', k: 'ref', id: C.title || 'Error & help codes', code: r.code, t: r.code + ' ' + (r.text || '').slice(0, 40) }); });
+    if (P) P.rows.forEach(function (r) { add('parts', r.pn + ' ' + r.name, r.category || 'Spare parts', [(r.refurbs || []).join(' '), r.location, r.models].join(' '), { tab: 'parts', k: 'part', id: r.pn, t: r.pn + ' ' + r.name }); });
+    // release notes: every change, important note and known issue of every release (Imaging Package / Viso package / Romexis)
+    var unitOk = function (units) { return prod !== 'pm' || matchUnit(units, u, true); };
+    var rel = prod === 'pm' ? { list: D.packages.filter(function (p) { return !p.sheet_only; }), lab: function (v) { return self.vlabel(v); }, vk: 'v' }
+      : prod === 'viso' && this.vi ? { list: this.vi.packages, lab: function (v) { return self.vislabel(v); }, vk: 'vv' }
+      : prod === 'rx' && this.rx ? { list: this.rx.releases, lab: function (v) { return self.rk[v] ? self.rk[v].label : v; }, vk: 'rv' } : null;
+    if (rel) rel.list.forEach(function (p) {
+      var L = rel.lab(p.v), b = p.bulletin || '';
+      (p.changes || []).forEach(function (c) {
+        if (!unitOk(c.units)) return;
+        add('version', short(c.text), L + ' · ' + (c.kind === 'Fixed' ? 'Fixed' : c.kind === 'New' ? 'New' : 'Changed') + (c.component && c.component !== 'General' ? ' · ' + c.component : '') + ' · ' + b, c.text + ' ' + p.v, { tab: 'version', k: 'ver', v: p.v, vk: rel.vk, q: c.text, t: L }, prod + '|c|' + p.v + '|' + c.text);
+      });
+      (p.notes || []).forEach(function (n) {
+        var t = typeof n === 'string' ? n : n.text; if (!t) return;
+        add('version', short(t), L + ' · Important note · ' + b, t, { tab: 'version', k: 'ver', v: p.v, vk: rel.vk, q: t, t: L }, prod + '|n|' + p.v + '|' + t);
+      });
+    });
+    // issue history: quality notifications, known issues (with first / last listing) and fixes with no earlier notice
+    var HI = (D.history || {})[prod] || [];
+    HI.forEach(function (x) {
+      if (prod === 'pm' && !matchUnit(x.units, u, true)) return;
+      var kind = x.kind === 'qn' ? 'Quality notification ' + x.src : x.kind === 'fix' ? 'Fixed in ' + (rel ? rel.lab(x.fix) : x.fix) + ' (no earlier notice)' : 'Known issue' + (x.found ? ' since ' + (rel ? rel.lab(x.found) : x.found) : '');
+      add('history', short(x.title), kind, [x.detail, x.workaround, x.fix_text, x.src].join(' '), { tab: 'history', k: 'hist', q: x.title, t: x.title }, prod + '|h|' + x.id);
+    });
+    if (prod === 'reco' && this.rc) (this.rc.qn || []).forEach(function (q) { add('qn', q.title, 'Quality notice ' + q.id, [q.fix, q.id].join(' '), { tab: 'qn', k: 'tab', t: q.title }, 'reco|qn|' + q.id); });
+    // hardware & serials
+    if (u === 'promax' && D.hardware) {
+      var HW = D.hardware;
+      (HW.rules || []).forEach(function (r) { add('hardware', r.topic, 'Hardware rule · ' + (r.group || ''), r.text, { tab: 'hardware', k: 'tab', t: r.topic }); });
+      (HW.pcbs || []).forEach(function (r) { add('hardware', r.pcb + ' PCB ' + (r.code || ''), 'PCB revisions', txt(r), { tab: 'hardware', k: 'tab', t: r.pcb }); });
+      (HW.protouch || []).forEach(function (r) { add('hardware', r.v, 'ProTouch versions', txt(r), { tab: 'hardware', k: 'tab', t: r.v }); });
+      (HW.features || []).forEach(function (r) { add('hardware', r.f, 'Feature requirements', txt(r), { tab: 'hardware', k: 'tab', t: r.f }); });
+      (HW.find_it || []).forEach(function (r) { add('hardware', r[0], 'Where to find it', r[1], { tab: 'hardware', k: 'tab', t: r[0] }); });
+      (HW.releases || []).forEach(function (r) { add('hardware', 'ProMax SW ' + r.sw + (r.ip ? ' (IP ' + r.ip + ')' : ''), 'Software / hardware compatibility · ' + (r.date || ''), txt(r), { tab: 'hardware', k: 'tab', t: r.sw }); });
+    }
+    if ((HW = D.hardware) && HW.unit_notes && HW.unit_notes[u]) HW.unit_notes[u].forEach(function (r) { add('hardware', r[0], 'Hardware notes', r[1] + ' ' + (r[2] || ''), { tab: 'hardware', k: 'tab', t: r[0] }); });
+    if (u === 'viso' && this.vi && this.vi.hardware) {
+      var VH = this.vi.hardware;
+      Object.keys(VH).forEach(function (k) { if (Array.isArray(VH[k]) && k !== 'src') VH[k].forEach(function (r) { var t = typeof r === 'string' ? r : (r.what || r.title || r.name || r.part || txt(r)); add('hardware', short(t, 90), 'Hardware & serials', txt(r), { tab: 'hardware', k: 'tab', t: short(t, 40) }); }); });
+    }
+    var HW;
+    return (this._gidx[u] = out);
   };
-  App.prototype.gSearch = function (q, tabs) {
+  // which units a document belongs to (for the "this unit" scope of the full-text search)
+  App.prototype.docUnits = function (f) {
+    var n = f.toLowerCase(), u = [];
+    if (/promax|dimax|smartpan|proface|^px-|^g-0/.test(n)) u.push('promax');
+    if (/viso|^vs-/.test(n)) u.push('viso');
+    if (/romexis|^sw-/.test(n)) u.push('rx');
+    if (/reco|reconstruction|dell|t5810|t36|hp z/.test(n)) u.push('reco');
+    if (/proone|^po-/.test(n)) u.push('proone');
+    if (/prosensor|dixi|intraoral/.test(n)) u.push('prosensor');
+    if (/\bprox\b|prox /.test(n)) u.push('prox');
+    if (/imaging (software )?package|imaging_(software_)?package/.test(n) && !/viso/.test(n)) u.push('promax', 'proone', 'prosensor', 'prox');
+    return u;
+  };
+  App.prototype.ftsLoad = function (cb) {
+    var self = this, F = this.d.fts;
+    if (this._fts) return cb(this._fts);
+    if (!F || !window.DecompressionStream || !window.Response) return cb(null);
+    if (this._ftsWait) { this._ftsWait.push(cb); return; }
+    this._ftsWait = [cb];
+    try {
+      var bin = atob(F.gz), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function (t) {
+        var o = JSON.parse(t); o.low = o.p.map(function (r) { return r[2].toLowerCase(); });
+        o.fu = o.files.map(function (f) { return self.docUnits(f[0] + ' ' + f[2]); });
+        self._fts = o; var w = self._ftsWait; self._ftsWait = null; w.forEach(function (f) { f(o); });
+      }).catch(function () { var w = self._ftsWait; self._ftsWait = null; w.forEach(function (f) { f(null); }); });
+    } catch (e) { var w = this._ftsWait; this._ftsWait = null; w.forEach(function (f) { f(null); }); }
+  };
+  App.prototype.ftsSearch = function (q, scope) {
+    var self = this, F = this._fts, s = this.s; if (!F) return '';
+    var words = q.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; }); if (!words.length) return '';
+    var phrase = q.toLowerCase().trim(), byFile = {}, nf = 0, total = 0;
+    for (var i = 0; i < F.p.length; i++) {
+      var t = F.low[i], ok = true;
+      for (var j = 0; j < words.length; j++) if (t.indexOf(words[j]) < 0) { ok = false; break; }
+      if (!ok) continue;
+      var fi = F.p[i][0];
+      if (scope !== 'all' && F.fu[fi].indexOf(s.u) < 0) continue;
+      total++;
+      var sc = t.indexOf(phrase) >= 0 ? 10 : 0;
+      if (!byFile[fi]) { byFile[fi] = { fi: fi, pages: [], best: 0 }; nf++; }
+      byFile[fi].pages.push({ i: i, sc: sc }); byFile[fi].best = Math.max(byFile[fi].best, sc);
+    }
+    if (!total) return '<div class="pmref-gsec"><div class="pmref-gsech">' + TLAB.docs + ' <span class="pmref-count">0</span></div><div class="pmref-small pmref-muted" style="padding:2px 8px">No document page contains all of these words' + (scope !== 'all' ? ' in this unit\'s documents. Try <b>All units</b>.' : '.') + '</div></div>';
+    var files = Object.keys(byFile).map(function (k) { return byFile[k]; }).sort(function (a, b) { return b.best - a.best || b.pages.length - a.pages.length; });
+    var snip = function (i) {
+      var raw = F.p[i][2], low = F.low[i], at = low.indexOf(phrase); if (at < 0) at = low.indexOf(words[0]);
+      var a = Math.max(0, at - 70), z = Math.min(raw.length, at + 130), t = (a ? '…' : '') + raw.slice(a, z) + (z < raw.length ? '…' : '');
+      var h = esc(t); words.forEach(function (w) { h = h.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); });
+      return h;
+    };
+    var h = '<div class="pmref-gsec"><div class="pmref-gsech">' + TLAB.docs + ' <span class="pmref-count">' + total + ' pages in ' + nf + ' documents</span></div>';
+    h += files.slice(0, 8).map(function (f) {
+      var meta = F.files[f.fi], pg = f.pages.sort(function (a, b) { return b.sc - a.sc || a.i - b.i; }), first = pg[0];
+      var url = self.pdfUrl(meta[0], meta[1], F.p[first.i][1], phrase);
+      var more = pg.slice(1, 6).sort(function (a, b) { return F.p[a.i][1] - F.p[b.i][1]; }).map(function (x) { var u2 = self.pdfUrl(meta[0], meta[1], F.p[x.i][1], phrase); return u2 ? '<a class="pmref-doc" href="' + esc(u2) + '" target="_blank" rel="noopener">p.' + F.p[x.i][1] + '</a>' : 'p.' + F.p[x.i][1]; }).join(' ');
+      return '<div class="pmref-ghit pmref-gdoc">' + (url ? '<a class="pmref-doc" href="' + esc(url) + '" target="_blank" rel="noopener"><b>' + esc(meta[2]) + '</b> &middot; p.' + F.p[first.i][1] + '</a>' : '<b>' + esc(meta[2]) + '</b> p.' + F.p[first.i][1]) +
+        '<div class="pmref-small">' + snip(first.i) + '</div>' + (more ? '<div class="pmref-small pmref-muted">Also on ' + more + (pg.length > 6 ? ' and ' + (pg.length - 6) + ' more pages' : '') + '</div>' : '') + '</div>';
+    }).join('') + (files.length > 8 ? '<div class="pmref-small pmref-muted" style="padding:2px 8px">' + (files.length - 8) + ' more documents: add a word to narrow it down.</div>' : '') + '</div>';
+    return h;
+  };
+  App.prototype.gSearch = function (q, tabs, scope) {
+    var self = this, s = this.s;
     var words = q.toLowerCase().split(/\s+/).filter(Boolean); if (!words.length) return '';
     var have = {}; tabs.forEach(function (t) { have[t[0]] = t[1]; });
-    var hits = this.gIndex().filter(function (e) { return have[e.tab] && words.every(function (w) { return e.x.indexOf(w) >= 0; }); });
-    var ql = q.toLowerCase().trim();
-    hits.forEach(function (e) { var tt = e.t.toLowerCase(); e.sc = words.reduce(function (a, w) { return a + (tt.indexOf(w) === 0 ? 4 : (' ' + tt).indexOf(' ' + w) >= 0 ? 3 : tt.indexOf(w) >= 0 ? 1 : 0); }, 0) + (tt.indexOf(ql) === 0 ? 20 : 0) + (e.it.code && e.it.code.toLowerCase() === ql ? 30 : 0) + (e.it.k === 'part' && e.it.id.toLowerCase() === ql ? 30 : 0); });
+    var pool = scope === 'all' ? UBTN.filter(function (b) { return PRODOF[b[0]] === 'pm' || (b[0] === 'viso' && self.vi) || (b[0] === 'rx' && self.rx) || (b[0] === 'reco' && self.rc); }).reduce(function (a, b) { return a.concat(self.gIndexFor(b[0])); }, []) : this.gIndex();
+    var seen = {};
+    var hits = pool.filter(function (e) {
+      if (scope === 'tab' && e.tab !== s.tab) return false;
+      if (scope !== 'all' && !have[e.tab]) return false;
+      if (!words.every(function (w) { return e.x.indexOf(w) >= 0; })) return false;
+      var k = e.key.replace(/^(promax|proone|prosensor|prox)\|/, 'pm|'); if (seen[k]) return false; seen[k] = 1; return true;
+    });
+    var ql = q.toLowerCase().trim(), UL = {}; UBTN.forEach(function (b) { UL[b[0]] = b[1]; });
+    hits.forEach(function (e) { var tt = e.t.toLowerCase(); e.sc = words.reduce(function (a, w) { return a + (tt.indexOf(w) === 0 ? 4 : (' ' + tt).indexOf(' ' + w) >= 0 ? 3 : tt.indexOf(w) >= 0 ? 1 : 0); }, 0) + (tt.indexOf(ql) === 0 ? 20 : 0) + (e.x.indexOf(ql) >= 0 ? 5 : 0) + (e.it.code && e.it.code.toLowerCase() === ql ? 30 : 0) + (e.it.k === 'part' && e.it.id.toLowerCase() === ql ? 30 : 0) + (e.u === s.u ? 2 : 0); });
+    // a sub-article (or a page only it uses) never ranks above its main procedure: the main one is a hit too, as its
+    // search text holds the sub-article's words
+    var hsc = {}; hits.forEach(function (e) { if (e.it.k === 'ht') hsc[e.u + '|' + e.it.id] = e.sc; });
+    hits.forEach(function (e) { var m = e.par && hsc[e.u + '|' + e.par]; if (m !== undefined && m !== false && e.sc >= m) e.sc = m - 0.5; });
     var groups = {}, best = {};
-    hits.forEach(function (e) { (groups[e.tab] = groups[e.tab] || []).push(e); best[e.tab] = Math.max(best[e.tab] || 0, e.sc); });
-    var pri = { howto: 5, enduser: 4, ref: 3, eref: 2, parts: 1 };
-    var order = Object.keys(groups).sort(function (a, b) { return best[b] - best[a] || pri[b] - pri[a]; });
-    var h = order.map(function (t) {
-      var g = groups[t].sort(function (a, b) { return b.sc - a.sc || a.t.localeCompare(b.t); });
-      return '<div class="pmref-gsec"><div class="pmref-gsech">' + esc(have[t]) + ' <span class="pmref-count">' + g.length + '</span></div>' +
-        g.slice(0, 8).map(function (e) { return '<a href="#" class="pmref-ghit" data-it="' + esc(JSON.stringify(e.it)) + '"><b>' + esc(e.t) + '</b> <span class="pmref-muted pmref-small">' + esc(e.sub || '') + '</span></a>'; }).join('') +
-        (g.length > 8 ? '<div class="pmref-small pmref-muted" style="padding:2px 8px">' + (g.length - 8) + ' more: add a word to narrow it down' + (t === 'parts' ? ', or <a href="#" class="pmref-ghit" data-it="' + esc(JSON.stringify({ tab: 'parts', k: 'part', id: q, t: q })) + '">show all in Spare parts</a>' : '') + '</div>' : '') + '</div>';
+    hits.forEach(function (e) { var g = scope === 'all' ? (PRODOF[e.u] === 'pm' && PRODOF[s.u] !== 'pm' ? 'ProMax & intraoral' : UL[e.u] || e.u) + ': ' + (TLAB[e.tab] || e.tab) : e.tab; (groups[g] = groups[g] || []).push(e); best[g] = Math.max(best[g] || 0, e.sc); });
+    var pri = { symptom: 8, howto: 7, enduser: 6, ref: 5, history: 4.5, version: 4, eref: 3, hardware: 2.5, qn: 2, parts: 1 };
+    var order = Object.keys(groups).sort(function (a, b) { return (PRODOF[groups[b][0].u] === s.prod) - (PRODOF[groups[a][0].u] === s.prod) || best[b] - best[a] || (pri[b] || 0) - (pri[a] || 0); });
+    var h = order.map(function (g) {
+      var L = groups[g].sort(function (a, b) { return b.sc - a.sc || a.t.localeCompare(b.t); });
+      return '<div class="pmref-gsec"><div class="pmref-gsech">' + esc(have[g] || TLAB[g] || g) + ' <span class="pmref-count">' + L.length + '</span></div>' +
+        L.slice(0, 8).map(function (e) { return '<a href="#" class="pmref-ghit" data-it="' + esc(JSON.stringify(e.it)) + '"><b>' + esc(e.t) + '</b> <span class="pmref-muted pmref-small">' + esc(e.sub || '') + '</span></a>'; }).join('') +
+        (L.length > 8 ? '<div class="pmref-small pmref-muted" style="padding:2px 8px">' + (L.length - 8) + ' more: add a word to narrow it down' + (g === 'parts' ? ', or <a href="#" class="pmref-ghit" data-it="' + esc(JSON.stringify({ tab: 'parts', k: 'part', id: q, t: q })) + '">show all in Spare parts</a>' : '') + '</div>' : '') + '</div>';
     }).join('');
-    return h || '<div class="pmref-small pmref-muted" style="padding:6px 8px">Nothing found for &ldquo;' + esc(q) + '&rdquo; in this unit.</div>';
+    return h || '<div class="pmref-small pmref-muted" style="padding:6px 8px">No pages, procedures, release notes or parts match &ldquo;' + esc(q) + '&rdquo;' + (scope === 'all' ? '' : scope === 'tab' ? ' on this tab' : ' for this unit') + '.</div>';
   };
   App.prototype.bindExtras = function () {
     var self = this, s = this.s, r = this.root, each = function (sel, fn) { Array.prototype.forEach.call(r.querySelectorAll(sel), fn); };
@@ -2599,9 +3421,17 @@
     // unit-wide search
     var gi = r.querySelector('.pmref-gsearch'), gr = r.querySelector('.pmref-gres');
     if (gi && gr) {
-      var run = function () { s.gq = gi.value; var q = gi.value.trim(); if (q.length < 2) { gr.hidden = true; gr.innerHTML = ''; return; } gr.innerHTML = self.gSearch(q, tabs); gr.hidden = false;
-        Array.prototype.forEach.call(gr.querySelectorAll('.pmref-ghit'), function (a) { a.onclick = function (e) { e.preventDefault(); var it = parse(a); if (it) { if (it.k === 'ref' || it.k === 'ht') self.addRecent(it); self.goItem(it); } }; }); };
-      gi.oninput = run;
+      var gsel = r.querySelector('.pmref-gscope');
+      var bindHits = function () { Array.prototype.forEach.call(gr.querySelectorAll('a.pmref-ghit'), function (a) { a.onclick = function (e) { e.preventDefault(); var it = parse(a); if (it) { if (it.k === 'ref' || it.k === 'ht') self.addRecent(it); self.goItem(it); } }; }); };
+      var run = function () { s.gq = gi.value; var q = gi.value.trim(), sc = s.gscope || 'unit'; if (q.length < 2) { gr.hidden = true; gr.innerHTML = ''; return; }
+        gr.innerHTML = self.gSearch(q, tabs, sc) + (sc === 'tab' ? '' : '<div class="pmref-gftsbox">' + (self._fts ? self.ftsSearch(q, sc) : (self.d.fts ? '<div class="pmref-small pmref-muted" style="padding:4px 8px">Searching inside the documents\u2026</div>' : '')) + '</div>');
+        gr.hidden = false; bindHits();
+        if (sc !== 'tab' && self.d.fts && !self._fts) self.ftsLoad(function (F) { var b = gr.querySelector('.pmref-gftsbox'); if (b && gi.value.trim() === q) b.innerHTML = F ? self.ftsSearch(q, sc) : '<div class="pmref-small pmref-muted" style="padding:4px 8px">Document text search is not available in this browser.</div>'; });
+      };
+      var tmr = null, runSoon = function () { clearTimeout(tmr); tmr = setTimeout(run, 120); };
+      if (gsel) gsel.onchange = function () { s.gscope = gsel.value;
+        var o = gsel.options[gsel.selectedIndex]; gi.placeholder = (gsel.value === 'all' ? 'Search all units and every document' : 'Search ' + o.text) + '  (press /)'; run(); gi.focus(); };
+      gi.oninput = runSoon;
       gi.onkeydown = function (e) { if (e.key === 'Escape') { gi.value = ''; run(); gi.blur(); } if (e.key === 'Enter') { var a = gr.querySelector('.pmref-ghit'); if (a) a.click(); } };
       if (s.gq) run();
     }
@@ -2630,6 +3460,15 @@
         }, { rootMargin: '-30% 0px -60% 0px' });
         each('section[id^="pmref-ref-"]', function (sec) { self._io.observe(sec); });
       }
+    }
+    // a release-note hit: filter the release page to that line, open its section and scroll to it
+    if (s.vfind && s.tab === 'version') {
+      var vq = s.vfind; s.vfind = null;
+      var box = r.querySelector('.pmref-body .pmref-search');
+      if (box) { box.value = vq; box.oninput && box.oninput(); }
+      var first = null;
+      Array.prototype.forEach.call(r.querySelectorAll('[data-search]'), function (n) { if (n.style.display !== 'none' && n.getAttribute('data-search').indexOf(vq) >= 0) { var d = n.closest('details'); if (d) d.open = true; var sec = n.closest('section'); if (sec) sec.classList.remove('pmref-shut'); if (!first) first = n; } });
+      if (first) setTimeout(function () { first.classList.add('pmref-flash'); first.scrollIntoView({ block: 'center' }); }, 30);
     }
     // Board Atlas: jump to a board from search, print one board
     if (s.atlFocus) { var bid = s.atlFocus; s.atlFocus = null; setTimeout(function () { var el = r.querySelector('#pmref-atl-' + bid); if (el) { var sec = el.closest('section'); if (sec) sec.classList.remove('pmref-shut'); el.scrollIntoView({ behavior: 'auto' }); } }, 30); }

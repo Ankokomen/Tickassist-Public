@@ -26,6 +26,7 @@ import { copyNote } from "./generator/note.js";
 import { update } from "./generator/preview.js";
 import { initRequired } from "./generator/required.js";
 import { saveTicket } from "./generator/save.js";
+import { initSidePanel } from "./generator/side-panel.js";
 import { initIncomingCalls, pollIncoming } from "./integrations/callwatch.js";
 import { initD365 } from "./integrations/d365.js";
 import { drawerEl, initDrawers, openDrawer, openDrawerName } from "./integrations/drawers.js";
@@ -146,6 +147,7 @@ function init() {
   initGeneratorForm();
   initErrorCodes();
   initReference();
+  initSidePanel();
   initSettingsPage();
   initListPanels();
   initMacros();

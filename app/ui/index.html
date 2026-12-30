@@ -462,7 +462,7 @@
             </div>
 
           <!-- Preview panel -->
-          <div class="panel">
+          <div class="panel preview-panel" id="preview-panel">
             <div class="edit-banner hidden" id="edit-banner">
               <span>Editing saved ticket <strong id="edit-banner-label"></strong> &mdash; saving updates it in place.</span>
               <button class="btn-link" id="btn-save-as-new" title="Keep the original ticket and save these fields as a copy">Save as new</button>
@@ -472,6 +472,13 @@
             </div>
             <div class="panel-head preview-head">
               <h2 class="panel-title">Note Preview</h2>
+              <!-- What this side shows: the note, the Reference, or a manual
+                   (only once one has been opened). See generator/side-panel.js. -->
+              <div class="mode-toggle side-switch" id="side-switch" role="radiogroup" aria-label="Show on this side">
+                <button type="button" class="mode-opt" role="radio" aria-checked="true" data-side="note">Note</button>
+                <button type="button" class="mode-opt" role="radio" aria-checked="false" data-side="reference">Reference</button>
+                <button type="button" class="mode-opt hidden" role="radio" aria-checked="false" data-side="manual">Manual</button>
+              </div>
               <!-- First Impressions handle timer. The page script shows it only on that
                    rotation, starts it on the first field entry (or a timestamp
                    double-click), and drives the 10-to-15-minute glow ramp. -->
@@ -546,6 +553,19 @@
                 <div class="photo-grid" id="photo-grid"></div>
                 <div class="photo-empty" id="photo-empty">Paste a screenshot (Ctrl+V), drop image files here, or use Add Photos.</div>
               </div>
+            </div>
+
+            <!-- In place of the note and photos when chosen above. -->
+            <div class="side-view hidden" id="side-reference">
+              <iframe id="side-reference-frame" title="Planmeca Service Reference" data-src="/pmref/src/index.html"></iframe>
+            </div>
+            <div class="side-view hidden" id="side-manual">
+              <div class="side-manual-bar">
+                <span class="side-manual-title" id="side-manual-title"></span>
+                <button type="button" class="btn small" id="btn-manual-tab" title="Open this manual in its own browser tab">Open in new tab</button>
+                <button type="button" class="btn small" id="btn-manual-close" title="Close the manual and show the note again">Close</button>
+              </div>
+              <iframe id="side-manual-frame" title="Manual"></iframe>
             </div>
           </div>
         </div>

@@ -38,9 +38,24 @@ def make_handler(router, version):
                 return False
             return True
 
+        def _discard_body(self, length, most=1 << 20):
+            """Read and drop the part of a request body nothing used: an answer
+            sent before the body is read (a refusal, an error), with the body
+            left unread, makes Windows reset the connection, and the caller
+            then sees "connection aborted" instead of the answer. More than is
+            worth reading just closes the connection after the answer."""
+            if 0 < length <= most:
+                self.rfile.read(length)
+            elif length:
+                self.close_connection = True
+
         def _handle(self):
             if not self._ours():
                 res = Response.error("This address only answers TickAssist's own page.", 403)
+                try:
+                    self._discard_body(int(self.headers.get("Content-Length") or 0))
+                except ValueError:
+                    self.close_connection = True
             else:
                 try:
                     # HEAD is answered as GET, without the body.
@@ -49,8 +64,13 @@ def make_handler(router, version):
                                   self.server.server_address[1])
                 except ValueError:              # an address that cannot be read
                     res = Response.error("Bad request.", 400)
+                    self.close_connection = True
                 else:
                     res = router.dispatch(req)
+                    try:
+                        self._discard_body(req.unread)
+                    except ValueError:          # a Content-Length that isn't a number
+                        self.close_connection = True
             self.send_response(res.status)
             for name, value in res.headers:
                 self.send_header(name, value)

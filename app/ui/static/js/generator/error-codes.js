@@ -16,11 +16,12 @@
    Request ("H194: X-ray connection not established"), which the case title
    is made from. Each is only added where it isn't already, so clicking
    again, or adding a meaning typed out by hand, never doubles it. "Open
-   manual" opens the manual at its page. */
+   manual" opens the manual at its page, in place of the note preview. */
 
 import { $, escapeHtml, escapeRe, fireInput } from "../core/dom.js";
 import { api } from "../core/api.js";
 import { extraDevices } from "./devices.js";
+import { openManual } from "./side-panel.js";
 
 // The fields looked at, in the order they are on the form.
 const FIELDS = ["errorInfo", "problem"];
@@ -211,6 +212,6 @@ function onClick(e) {
   const open = e.target.closest("[data-ec-file]");
   if (open) {
     const q = new URLSearchParams({ file: open.dataset.ecFile, page: open.dataset.ecPage, q: open.dataset.ecCode });
-    window.open(`/pmref/src/viewer.html?${q}`, "_blank", "noopener");
+    openManual(`/pmref/src/viewer.html?${q}`);
   }
 }
